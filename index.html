@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>DAZZLE — MW4 Camo Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -488,7 +488,7 @@ html,body{overflow-x:hidden}#app{overflow-x:clip}
 .tile .atag{margin:8px 0 0;align-self:flex-start}.mh .atag{margin-left:10px;margin-right:auto}.fp .atag{margin:0 0 10px}
 .away{display:inline-block;margin-top:8px;font-size:11px;font-weight:600;font-family:var(--mono);letter-spacing:.02em;color:var(--blue);background:rgba(41,151,255,.12);padding:3px 8px;border-radius:999px}
 .away.wait{color:var(--tx3);background:var(--t3)}
-.wt.disliked{opacity:.5}.wt.disliked:hover{opacity:.85}
+
 .pfm{display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:rgba(48,209,88,.16);color:#30d158;margin-left:auto}
 .pfm svg{width:11px;height:11px}.pfm.dn{background:rgba(255,69,58,.14);color:#ff453a}.pfm.dn svg{transform:rotate(180deg)}
 .lk3{display:inline-flex;gap:4px}
@@ -685,7 +685,69 @@ kbd{font:600 11px var(--mono);padding:2px 6px;border-radius:6px;background:var(-
 .lite .wt,.lite .fyc2{will-change:auto}
 .fxrow{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap;align-items:center}.fxrow>span{font-size:14px;color:var(--tx2);margin-right:6px}
 .metah{margin:6px 0 18px}.metah h3{font-size:24px;letter-spacing:-.03em;margin:8px 0 4px}.fyc2.meta{min-height:250px}
+
+/* v5.1 Safari tap fix: hover-only glint layers never fade in on touch, and shine layers carry their own rounded corners */
+.st .foil{border-radius:inherit}
+@media (hover:none){.spot:hover>.sl,.spot:hover>.sb{opacity:0!important}.st:hover .foil{opacity:0}.st.div:hover .foil{opacity:.3}.spot>.sl,.spot>.sb,.st .foil{transition:none}}
+/* ---- v6 accounts ---- */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{font-size:16px}
+.shname{font-size:16px!important}
+.auth{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:24px;background:#000;overflow-y:auto}
+.auth.on{display:flex;animation:fade .35s ease}
+.auth.out{animation:auout .5s cubic-bezier(.4,0,.2,1) forwards}@keyframes auout{to{opacity:0;transform:scale(1.04)}}
+.aubg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.aubg i{position:absolute;width:640px;height:640px;border-radius:50%;opacity:.55}
+.aubg i:nth-child(1){left:-180px;top:-200px;background:radial-gradient(closest-side,rgba(41,151,255,.55),transparent)}
+.aubg i:nth-child(2){right:-220px;top:20%;background:radial-gradient(closest-side,rgba(191,90,242,.45),transparent)}
+.aubg i:nth-child(3){left:20%;bottom:-320px;background:radial-gradient(closest-side,rgba(255,214,10,.28),transparent)}
+html:not(.lite) .aubg i{animation:aufl 18s ease-in-out infinite alternate}.aubg i:nth-child(2){animation-delay:-6s}.aubg i:nth-child(3){animation-delay:-12s}
+@keyframes aufl{to{transform:translate(60px,40px) scale(1.12)}}
+.aubox{position:relative;width:min(400px,100%);margin:auto;padding:34px 28px 26px;border-radius:30px;background:rgba(22,22,23,.86);border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 120px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);animation:auin .7s cubic-bezier(.2,.9,.2,1.05)}
+html:not(.lite) .aubox{backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px)}
+@keyframes auin{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.aubox.shake{animation:aushk .42s cubic-bezier(.36,.07,.19,.97)}@keyframes aushk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.aulogo{font:800 15px/1 inherit;font-family:inherit;letter-spacing:.42em;text-align:center;margin-bottom:22px;padding-left:.42em}
+.aubox h1{font-size:34px;letter-spacing:-.04em;text-align:center;margin:0}
+.ausub{text-align:center;color:var(--tx2);font-size:15px;margin:8px 0 20px;line-height:1.4}
+.auwait{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--tx2);font-size:15px;padding:30px 0 20px}
+.auwait[hidden],.aumain[hidden],.fld[hidden],.aulink[hidden]{display:none!important}
+.seg{display:flex;background:var(--t2);border-radius:999px;padding:3px;margin-bottom:18px}
+.seg button{flex:1;height:36px;border-radius:999px;font-size:14px;font-weight:600;color:var(--tx2);transition:background .25s,color .25s}
+.seg button.on{background:#f5f5f7;color:#000}
+.fld{display:block;position:relative;margin-bottom:12px}
+.fld>span{display:block;font-size:12.5px;font-weight:600;color:var(--tx2);margin:0 0 6px 4px}.fld em{font-style:normal;color:var(--tx3);font-weight:500}
+.fld input{width:100%;height:50px;border-radius:14px;border:0;outline:0;background:var(--t2);color:var(--tx);padding:0 16px;font-size:17px;font-family:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .2s}
+.fld input:focus{box-shadow:inset 0 0 0 2px var(--blue)}
+.fld input::placeholder{color:var(--tx3)}
+.eye{position:absolute;right:8px;bottom:9px;height:32px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--blue)}
+.aurow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 4px;flex-wrap:wrap}
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--tx)}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{position:relative;width:44px;height:26px;border-radius:999px;background:#3a3a3c;transition:background .25s;flex:none}
+.sw i:after{content:'';position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.sw input:checked+i{background:#30d158}.sw input:checked+i:after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.aulink{font-size:14px;color:var(--blue);padding:6px 2px}
+.auerr{min-height:20px;font-size:13.5px;color:#ff6961;margin:8px 2px 6px;line-height:1.35}.auerr.ok{color:#30d158}
+.aubtn{width:100%;height:50px;font-size:16px;font-weight:600;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px}
+.aubtn:disabled{opacity:.7}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .7s linear infinite;display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}
+.auor{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--tx3);font-size:12px;text-transform:uppercase;letter-spacing:.12em}.auor:before,.auor:after{content:'';flex:1;height:1px;background:var(--line)}
+.auguest{width:100%;height:46px;border-radius:14px;font-size:15px;font-weight:600}
+.aufine{text-align:center;font-size:12.5px;color:var(--tx3);margin:12px 0 0}
+.gear.acct{position:relative}.gear.acct .av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#000;background:linear-gradient(135deg,#9ccfff,#2997ff)}
+.gear.acct .sd,.acsync .sd{position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:#8e8e93;box-shadow:0 0 0 2px #000}
+.acsync .sd{position:static;display:inline-block;box-shadow:none;margin-right:6px}
+[data-s="ok"] .sd,.sd[data-s="ok"]{background:#30d158}[data-s="pending"] .sd,.sd[data-s="pending"]{background:#ffd60a}[data-s="err"] .sd,.sd[data-s="err"],[data-s="denied"] .sd,.sd[data-s="denied"]{background:#ff453a}
+.acbox{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:16px;border-radius:18px;background:var(--t2);margin-bottom:22px}
+.acav{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#9ccfff,#2997ff);color:#000;font-weight:800;font-size:20px;grid-row:span 1}.acav svg{width:22px;height:22px}
+.acbox b{display:block;font-size:16px}.acbox span{display:block;font-size:13px;color:var(--tx2);word-break:break-all}
+.acsync{display:flex!important;align-items:center;margin-top:4px}.acsync em{font-style:normal;font-size:12px;color:var(--tx3)}
+.acbox>.btn,.acbtns{grid-column:1/-1;margin-top:10px}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .btn{flex:1}
+@media (max-width:640px){.auth{padding:16px;align-items:flex-start}.aubox{margin-top:max(20px,env(safe-area-inset-top));padding:28px 20px 22px}.aubox h1{font-size:30px}}
 </style>
+
 
 </head>
 <body>
@@ -1079,7 +1141,7 @@ const KEY='dazzle-mw4-v1';
 let state={w:{},mast:{mp:[0,0,0],dmz:[0,0,0],wz:[0,0,0]},mode:'mp',upcoming:false,tab:'arsenal',filter:'all',q:'',pref:{},fpref:'any',sort:'close'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)state={...state,...s}}catch(e){}
 if(!['arsenal','mastery','guide'].includes(state.tab))state.tab='arsenal';state.q='';
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function save(quiet){if(!quiet)state.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(!quiet&&window.__dzq)window.__dzq()}
 function ws(id){return state.w[id]||(state.w[id]={m:[0,0,0,0,0,0,0,0],s:[0,0,0],g:0,p:0,h:0,py:[0,0,0,0]})}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const openLo=new Set();let sheetId=null;
@@ -1173,7 +1235,7 @@ function started(w){const s=ws(w.id);return s.m.some(Boolean)}
 function pref(id){return (state.pref||{})[id]||0}
 const THUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8a2 2 0 0 1-2 1.7H7"/></svg>';
 function setPref(id,v){state.pref=state.pref||{};state.pref[id]=state.pref[id]===v?0:v;save();
-  const p=state.pref[id];toast('',WBY[id].n,p>0?'More guns like this in your picks':p<0?'Hidden from picks':'Preference cleared',p>0?'Liked':p<0?'Disliked':'Reset',1)}
+  const p=state.pref[id];toast('',WBY[id].n,p>0?'More guns like this in your picks':p<0?'Fewer guns like this in your picks':'Preference cleared',p>0?'Liked':p<0?'Disliked':'Reset',1)}
 /* ============================================================
    FX
    ============================================================ */
@@ -1182,6 +1244,12 @@ function fxOf(name,kind){const C=cam(name);const cols=C===NEUTRAL?(kind==='mil'?
   const b=BIG[name]||(kind==='mil'?{n:16,v:6}:kind==='sp'?{n:32,v:7}:kind==='py'?{n:50,v:8}:kind==='m'?{n:170,v:12}:{n:60,v:8.5});return{cols,...b}}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCHY=matchMedia('(hover:none),(pointer:coarse)').matches;
+/* no zooming: block pinch (iOS gesture events + multi-touch) and double-tap zoom */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+{let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('input,textarea,select'))e.preventDefault();lastT=n},{passive:false})}
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
 function applyFx(){const m=state.fx||'auto',lite=m==='lite'||(m==='auto'&&(TOUCHY||RM));document.documentElement.classList.toggle('lite',lite);return lite}
 let LITE=applyFx();
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('paused',document.hidden));
@@ -1418,7 +1486,7 @@ function renderGuide(){const st=(n,t,d,c)=>`<div class="gs rv"><div class="n">${
   ${st('08','Flashpoint','The hidden global mastery for earning all nine.','Flashpoint')}
   ${st('+','Pyroclast','A separate Weapon Prestige track: Pyroclast, Terminus, Scatter (Prestige Master 150) and Cascade (Prestige Master 250).','Pyroclast Cascade')}
   ${st('◐','Animated camos','<span class="atag"><i></i>Animated</span> '+cg('Harmonic Break')+' is the first animated camo on the track, followed by '+cg('Divergence')+', all nine Mastery camos and the top three Pyroclast tiers ('+cg('Pyroclast Terminus','Terminus')+', '+cg('Pyroclast Scatter','Scatter')+', '+cg('Pyroclast Cascade','Cascade')+'). Military, Special, Gold, Platinum and base Pyroclast are static. Flashpoint’s look hasn’t been shown yet.')}
-  ${st('★','For You','Picks on the Arsenal page favor what you can finish soonest: guns close to Gold, the last gun in a class without Gold (that opens Platinum for the class), open Platinum and Harmonic Break challenges, and what you played recently. Then guns similar to ones you liked, your fire-rate choice, and tier. Dislike a gun to hide it. Once you’ve finished everything, you get the top four meta weapons. Open any loadout to see the best mode and maps for that challenge.')}
+  ${st('★','For You','Picks on the Arsenal page favor what you can finish soonest: guns close to Gold, the last gun in a class without Gold (that opens Platinum for the class), open Platinum and Harmonic Break challenges, and what you played recently. Then guns similar to ones you liked, your fire-rate choice, and tier. Dislike a gun to see fewer guns like it. Once you’ve finished everything, you get the top four meta weapons. Open any loadout to see the best mode and maps for that challenge.')}
   ${st('?','Loadouts','Open any weapon and tap Loadout on a challenge for a build using that gun’s real attachments, picked for the challenge type. Faded attachments are filled in from the gun’s meta build.')}
   </div>`}
 
@@ -1427,7 +1495,7 @@ function openModal(html,cls){const b=$('#mbox');b.className='mbox '+(cls||'');b.
 function closeModal(){const q=$('#mbox').classList.contains('qrbox');$('#modal').classList.remove('on');if(q)render(true)}
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 $('#set').onclick=()=>{
-  openModal(`<h3>Settings</h3>
+  openModal(`${acctHTML()}<h3>Settings</h3>
    <label class="tgl"><input type="checkbox" id="upc" ${state.upcoming?'checked':''}> Show Season 1 Reloaded weapons (JAK 12, ZLR Talonhawk)</label>
    <div class="fxrow"><span>Effects</span>${[['auto','Auto'],['full','Full'],['lite','Battery saver']].map(([k,l])=>`<button class="chip ${(state.fx||'auto')===k?'on':''}" data-fx="${k}">${l}</button>`).join('')}</div>
    <p style="font-size:12.5px;color:var(--tx3);margin:0 0 14px">Auto uses Battery saver on phones and tablets: the same look, but backgrounds and shimmer effects stay still instead of animating.</p>
@@ -1452,7 +1520,7 @@ $('#set').onclick=()=>{
    <a href="https://timesaver.gg/blog/mw4-divergence-camo-harmonic-break-how-to-unlock" target="_blank">Timesaver — Divergence description</a><br>
    <b style="display:block;margin-top:10px">Tier ratings &amp; animated camos</b>U7BUY, Mobalytics, Skycoach and EpicCarry weapon tier lists (Dec 2026); WZStats and Dot Esports for the Cronen Osprey. Animated camos: KingBoost, LeprestoRe, Skycoach, games.gg, Destructoid, Esports.gg.<b style="display:block;margin-top:10px">Best mode &amp; maps</b>Map and mode list: Call of Duty’s “Ready for Launch: Maps and Modes” blog. Map picks per challenge: LeprestoRe’s MW4 camo-grinding map guide and Esports.gg’s longshot sightline guide. Where neither covers a challenge type (from-behind, prone, ledge, crouch), the pick is DAZZLE’s own suggestion. Season 1 magazine sizes: games.gg. Verified again Dec 1, 2026: every Special challenge cross-checked against Dexerto’s and BossLobbies’ trackers.</div>
    <div style="text-align:right;margin-top:18px"><button class="btn pri" id="mcl">Done</button></div>`);
-  $('#upc').onchange=e=>{state.upcoming=e.target.checked;save();render()};
+  $('#upc').onchange=e=>{state.upcoming=e.target.checked;save();render()};bindAcct();
   $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dazzle-mw4-progress.json';a.click()};
   $('#imp').onclick=()=>$('#impf').click();
   $('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{state={...state,...JSON.parse(t)};save();closeModal();render()}catch(err){alert('That file isn’t a DAZZLE export.')}})};
@@ -1473,7 +1541,7 @@ const TIERDESC={S:'One of the strongest guns in the game right now.',A:'A strong
 const NOMETA=c=>c==='LA'||c==='ME';
 const single=c=>CLSNAME[c].replace(/s$/,'').toLowerCase();
 function tierPill(id,size){const t=tierOf(id);if(!t)return '';return `<span class="tpill t${t.letter} ${size||''}" title="${t.letter} tier · ${TIERWORD[t.letter]}. ${TIERDESC[t.letter]} Average of ${t.n} published tier list${t.n>1?'s':''}."><b>${t.letter}</b><span>tier</span></span>`}
-function likeBtns(id,labels){const p=pref(id);return `<span class="lk3 ${labels?'lab':''}"><button class="lb ${p>0?'on':''}" data-like="${id}" aria-label="Like" title="Like: show it more in your picks">${THUP}${labels?'<span>Like</span>':''}</button><button class="lb dn ${p<0?'on':''}" data-dislike="${id}" aria-label="Dislike" title="Dislike: hide it from your picks">${THUP}${labels?'<span>Hide</span>':''}</button></span>`}
+function likeBtns(id,labels){const p=pref(id);return `<span class="lk3 ${labels?'lab':''}"><button class="lb ${p>0?'on':''}" data-like="${id}" aria-label="Like" title="Like: show it more in your picks">${THUP}${labels?'<span>Like</span>':''}</button><button class="lb dn ${p<0?'on':''}" data-dislike="${id}" aria-label="Dislike" title="Dislike: see fewer guns like it">${THUP}${labels?'<span>Less</span>':''}</button></span>`}
 const ROLEX={squall:'long',patriot:'long',oden:'long',type73:'hold',apoc:'hold',finn:'hold'},ROLEC={AR:'mid',SMG:'close',SG:'close',LMG:'hold',MR:'long',SR:'long',PI:'close',LA:'util',ME:'close'};
 const roleOf=w=>ROLEX[w.id]||ROLEC[w.c];
 function simW(a,b){let s=0;if(a.c===b.c)s+=.5;if(roleOf(a)===roleOf(b))s+=.25;const ra=INTEL[a.id]?.rpm,rb=INTEL[b.id]?.rpm;
@@ -1489,9 +1557,9 @@ function classPath(){const out=[];for(const [c,n] of CLASSES){const N=classNeed(
 function chalOf(w,x){if(!x)return null;if(x[0]==='s')return w.sp[+x[1]][1];if(x==='g')return(w.c==='LA'?COMP.gold.LA:COMP.gold.all)[0];if(x==='p')return COMP[w.c].plat[0];if(x==='h')return COMP[w.c].hb[0];return null}
 const shortCh=t=>{t=t.replace(/^Get /,'');return t.length>44?t.slice(0,42).trim()+'…':t};
 function recommend(){
-  const liked=active().filter(x=>!x.up&&pref(x.id)>0),fr=state.fpref||'any',paths=classPath(),best=paths.filter(p=>p.need&&p.rem<p.N*12).sort((a,b)=>a.rem-b.rem)[0],now=Date.now(),cands=[];
+  const liked=active().filter(x=>!x.up&&pref(x.id)>0),disliked=active().filter(x=>!x.up&&pref(x.id)<0),fr=state.fpref||'any',paths=classPath(),best=paths.filter(p=>p.need&&p.rem<p.N*12).sort((a,b)=>a.rem-b.rem)[0],now=Date.now(),cands=[];
   for(const w of active().filter(x=>!x.up)){
-    if(pref(w.id)<0)continue;const nx=stepsToNext(w);if(!nx||(nx.hard&&nx.n===1))continue;
+    const nx=stepsToNext(w);if(!nx||(nx.hard&&nx.n===1))continue;
     const s=ws(w.id),why=[],add=(t,k)=>why.push({t,k}),done=wDone(w);let sc=0;
     if(nx.x==='g'){sc+=(12-nx.n)/11*34;
       if(nx.n===1)add('Gold challenge is open',9);else if(nx.n<=3)add(`Only ${nx.n} camos from Gold`,9);else if(done)add(`${done} camos in · ${nx.n} to Gold`,5);
@@ -1508,6 +1576,8 @@ function recommend(){
     if(pref(w.id)>0){sc+=6;add('You like this gun',4)}
     {let bs=0,bl=null;for(const L of liked){if(L.id===w.id)continue;const v=simW(L,w);if(v>bs){bs=v;bl=L}}
       if(bl&&bs>=.45){sc+=24*bs;add(`Similar to the ${bl.n} you liked`,8)}}
+    if(pref(w.id)<0)sc-=26;
+    {let ds=0;for(const D of disliked){if(D.id===w.id)continue;ds=Math.max(ds,simW(D,w))}if(ds>=.45)sc-=20*ds}
     cands.push({w,sc,why:why.sort((a,b)=>b.k-a.k).map(x=>x.t),nx})}
   const out=[],used={};while(cands.length){let bi=0,bv=-1e9;cands.forEach((c,i)=>{const v=c.sc-(used[c.w.c]||0)*9;if(v>bv){bv=v;bi=i}});const c=cands.splice(bi,1)[0];used[c.w.c]=(used[c.w.c]||0)+1;out.push(c)}
   return out}
@@ -1524,7 +1594,7 @@ function forYou(){
   let h=`<section class="fy"><div class="fyh"><div><div class="ix mono">FOR YOU · PICKED FROM YOUR PROGRESS</div><h2>${allDone?'Arsenal complete.':'Grind these next.'}</h2></div>
     ${allDone?'':`<div class="fyc"><span>Fire rate</span>${chip('any','Any')}${chip('fast','Fast')}${chip('slow','Slow & heavy')}</div>`}</div>${allDone?'':routeHTML()}`;
   if(allDone)return h+metaHTML(true)+'</section>';
-  h+=`<div class="ratecta ${R<5?'loud':''}"><span class="rci">${THUP}</span><div><b>${R?`You’ve rated ${R} of ${tot} guns.`:'Tell DAZZLE which guns you like.'}</b><span>Like a gun and you’ll get more guns like it. Disliked guns disappear from your picks.</span></div><button class="btn pri" data-qr>${R?'Rate more':'Rate guns'}</button></div>`;
+  h+=`<div class="ratecta ${R<5?'loud':''}"><span class="rci">${THUP}</span><div><b>${R?`You’ve rated ${R} of ${tot} guns.`:'Tell DAZZLE which guns you like.'}</b><span>Like a gun and you’ll get more guns like it. Dislike one and you’ll see fewer like it.</span></div><button class="btn pri" data-qr>${R?'Rate more':'Rate guns'}</button></div>`;
   if(!rec.length)return h+metaHTML(active().filter(w=>!w.up).every(w=>!stepsToNext(w)))+'</section>';
   h+='<div class="fyg">';
   rec.forEach((r,i)=>{const w=r.w,I=INTEL[w.id]||{},nxName=lbl(w,r.nx.x);
@@ -1534,14 +1604,14 @@ function forYou(){
       <ul>${r.why.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
       <p class="fyx">${esc(I.s||'')}</p><div class="fyf"><span class="fgo">Open ${CHEV}</span>${likeBtns(w.id,1)}</div></div>`});
   h+=`</div><details class="how"><summary>How picks and tiers work</summary><div class="howb">
-    <p><b>Picks</b> favor the gun you can finish soonest: closest to Gold, last gun in a class without Gold (that opens Platinum for the whole class), open Platinum or Harmonic Break challenges, and what you played recently. Guns waiting on the rest of their class are skipped. After that: guns similar to ones you liked (same class, role and fire rate), the fire rate you picked, and tier. Picks are spread across classes. Once everything’s done, you get the top four meta weapons instead.</p>
+    <p><b>Picks</b> favor the gun you can finish soonest: closest to Gold, last gun in a class without Gold (that opens Platinum for the whole class), open Platinum or Harmonic Break challenges, and what you played recently. Guns waiting on the rest of their class are skipped. After that, guns similar to ones you liked (same class, role and fire rate) move up and guns similar to ones you disliked move down, then the fire rate you picked, and tier. Picks are spread across classes. Once everything’s done, you get the top four meta weapons instead.</p>
     <p><b>Tier</b> is how strong a gun is in multiplayer, averaged from published tier lists. It doesn’t change the camo challenges.</p>
     <div class="tleg">${['S','A','B','C','D'].map(L=>`<span><i class="tpill t${L}"><b>${L}</b></i>${TIERWORD[L]}</span>`).join('')}</div></div></details></section>`;
   return h}
 
 function metaTop(){return active().filter(w=>!w.up&&!NOMETA(w.c)&&tierOf(w.id)).map(w=>{const t=tierOf(w.id);return{w,t,adj:(t.avg*t.n+3)/(t.n+1)}}).sort((a,b)=>b.adj-a.adj||(INTEL[b.w.id].rpm||0)-(INTEL[a.w.id].rpm||0)).slice(0,4)}
 function metaHTML(done){const M=metaTop();
-  let h=`<div class="metah"><div class="ix mono">${done?'GRIND COMPLETE':'NOTHING TO GRIND RIGHT NOW'}</div><h3>${done?'You’ve done it all. Here’s the meta.':'Every remaining gun is waiting on its class or disliked. Here’s the meta meanwhile.'}</h3><p class="sub">The four highest-rated weapons across published tier lists.</p></div><div class="fyg">`;
+  let h=`<div class="metah"><div class="ix mono">${done?'GRIND COMPLETE':'NOTHING TO GRIND RIGHT NOW'}</div><h3>${done?'You’ve done it all. Here’s the meta.':'Every remaining gun is waiting on the rest of its class. Here’s the meta meanwhile.'}</h3><p class="sub">The four highest-rated weapons across published tier lists.</p></div><div class="fyg">`;
   M.forEach((m,i)=>{const w=m.w,I=INTEL[w.id]||{};
     h+=`<div class="fyc2 spot hud rv meta" data-open="${w.id}"><span class="sl"></span><div class="fyt"><span class="mono rk">#${i+1}</span>${tierPill(w.id)}</div>
       <h3>${esc(w.n)}</h3><div class="fys">${CLSNAME[w.c].replace(/s$/,'')}${I.rpm?` · ${I.rpm} ${I.u||'RPM'}`:''}${I.mag?` · ${I.mag}-round mag`:''}</div>
@@ -1562,7 +1632,7 @@ function intelHTML(w){if(w.up)return '';const I=INTEL[w.id]||{},t=tierOf(w.id),p
     <div class="ib"><span class="il">Fire rate</span><b class="num">${I.rpm?I.rpm.toLocaleString():'—'}<small> ${I.rpm?(I.u||'RPM'):''}</small></b><span class="is">${rankTxt||'No fire rate published'}</span></div>
     <div class="ib"><span class="il">Magazine</span><b class="num">${I.mag||'—'}</b><span class="is">${I.mag?'rounds':'Not published'}</span></div>
     <div class="strat"><span class="il">Strategy</span><p>${esc(I.s||'')}</p></div></div>
-    <div class="rateme ${p>0?'liked':p<0?'disliked':''}"><div><b>${p>0?`You like the ${esc(w.n)}`:p<0?'Hidden from your picks':`Do you like using the ${esc(w.n)}?`}</b><span>${p>0?'You’ll see more guns like it in your picks. Tap again to undo.':p<0?'Tap again to undo.':'Liking a gun gets you more picks like it.'}</span></div>
+    <div class="rateme ${p>0?'liked':p<0?'disliked':''}"><div><b>${p>0?`You like the ${esc(w.n)}`:p<0?`You’re not into the ${esc(w.n)}`:`Do you like using the ${esc(w.n)}?`}</b><span>${p>0?'You’ll see more guns like it in your picks. Tap again to undo.':p<0?'You’ll see fewer guns like it in your picks. Tap again to undo.':'Your picks lean toward guns you like and away from ones you don’t.'}</span></div>
       <div class="rbt"><button class="rb up ${p>0?'on':''}" data-like="${w.id}">${THUP}<span>Like</span></button><button class="rb dn ${p<0?'on':''}" data-dislike="${w.id}">${THUP}<span>Not for me</span></button></div></div>`}
 
 /* ---------- best mode + maps per challenge ---------- */
@@ -1612,7 +1682,7 @@ let qrList=[],qrI=0,qrN=0;
 const XSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function quickRate(){closeSheet();qrList=active().filter(w=>!w.up&&!pref(w.id)).sort((a,b)=>(wDone(b)-wDone(a))||((tierOf(b.id)?.avg||0)-(tierOf(a.id)?.avg||0)));qrI=0;qrN=0;
   openModal(`<div class="qrh"><div><div class="ix mono">QUICK RATE</div><h3>Like it or not?</h3></div><button class="close" id="qrx" aria-label="Close">${XSVG}</button></div>
-  <p class="qrs">Swipe right on guns you enjoy and your picks will lean toward guns like them. Swipe left to hide one. Not sure? Skip.</p>
+  <p class="qrs">Swipe right on guns you enjoy and your picks will lean toward guns like them. Swipe left and you’ll see fewer guns like it. Not sure? Skip.</p>
   <div class="qrst" id="qrst"></div>
   <div class="qrb" id="qrb"><button class="rb dn big" id="qrn">${THUP}<span>Not for me</span></button><button class="btn" id="qrk">Skip</button><button class="rb up big" id="qry">${THUP}<span>Like</span></button></div><div class="qrp mono" id="qrp"></div>`,'qrbox');
   $('#qrx').onclick=closeModal;$('#qrn').onclick=()=>qrGo(-1);$('#qry').onclick=()=>qrGo(1);$('#qrk').onclick=()=>qrGo(0);qrDraw()}
@@ -1718,6 +1788,8 @@ const hexA=(h,a)=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c)
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 function gtext(x,txt,X,Y,cols,align){const m=x.measureText(txt).width,x0=align==='right'?X-m:align==='center'?X-m/2:X,g=x.createLinearGradient(x0,Y-60,x0+m,Y);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));x.fillStyle=g;x.textAlign=align||'left';x.fillText(txt,X,Y);x.textAlign='left'}
 const FF='Inter,-apple-system,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif',FM='"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace';
+function fitText(x,t,weight,max,min,maxW,fam){let s=max;x.font=`${weight} ${s}px ${fam}`;while(s>min&&x.measureText(t).width>maxW){s-=2;x.font=`${weight} ${s}px ${fam}`}
+  if(x.measureText(t).width>maxW){while(t.length>1&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);t=t.trimEnd()+'…'}return t}
 function drawCard(cv,theme,tag){const S=shareStats(),x=cv.getContext('2d'),WD=1080,H=1350;cv.width=WD;cv.height=H;
   const T=theme==='auto'?(S.top||'Gold'):theme,TC=cam(T)===NEUTRAL?['#9ccfff','#2997ff','#64d2ff']:cam(T).c,ls=v=>{if('letterSpacing' in x)x.letterSpacing=v};
   x.fillStyle='#050506';x.fillRect(0,0,WD,H);
@@ -1725,10 +1797,10 @@ function drawCard(cv,theme,tag){const S=shareStats(),x=cv.getContext('2d'),WD=10
   x.strokeStyle='rgba(255,255,255,.045)';x.lineWidth=1;for(let i=60;i<WD;i+=60){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=60;i<H;i+=60){x.beginPath();x.moveTo(0,i);x.lineTo(WD,i);x.stroke()}
   rr(x,44,44,WD-88,H-88,56);x.fillStyle='rgba(8,8,10,.62)';x.fill();const bg=x.createLinearGradient(44,44,WD-44,H-44);TC.forEach((c,i)=>bg.addColorStop(i/(TC.length-1),c));x.strokeStyle=bg;x.lineWidth=3;x.stroke();
   x.fillStyle='#f5f5f7';x.font=`800 34px ${FF}`;ls('14px');x.fillText('DAZZLE',100,140);ls('4px');x.font=`500 20px ${FM}`;x.fillStyle='rgba(245,245,247,.5)';x.textAlign='right';x.fillText('MW4 · CAMO TRACKER',WD-100,138);x.textAlign='left';ls('0px');
-  x.fillStyle='#fff';x.font=`800 84px ${FF}`;ls('-3px');x.fillText((tag||'Operator').slice(0,18),100,290);ls('0px');
+  x.fillStyle='#fff';ls('-2px');{const nm=fitText(x,(tag||'Operator').trim()||'Operator','800',84,40,WD-210-112-40-100,FF);x.fillText(nm,100,290)}ls('0px');
   x.font=`500 26px ${FF}`;x.fillStyle='rgba(245,245,247,.55)';x.fillText(`Camo progress · ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`,102,338);
   ls('5px');x.font=`600 20px ${FM}`;x.fillStyle='rgba(245,245,247,.5)';x.fillText(S.top?'HIGHEST CAMO':'JUST GETTING STARTED',102,446);ls('-4px');
-  x.font=`800 ${(S.top||'First camo').length>12?104:128}px ${FF}`;gtext(x,S.top||'First camo',96,560,S.top?cam(S.top).c:['#f5f5f7','#86868b']);ls('0px');
+  {const tt=fitText(x,S.top||'First camo','800',128,64,WD-200,FF);gtext(x,tt,96,560,S.top?cam(S.top).c:['#f5f5f7','#86868b'])}ls('0px');
   const cx=WD-210,cy=300,r=112;x.lineWidth=22;x.strokeStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke();
   const rg=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);TC.forEach((c,i)=>rg.addColorStop(i/(TC.length-1),c));x.strokeStyle=rg;x.lineCap='round';x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.005,S.pct));x.stroke();x.lineCap='butt';
   x.fillStyle='#fff';x.font=`800 64px ${FF}`;x.textAlign='center';ls('-2px');x.fillText(`${S.pct*100<10&&S.pct>0?(S.pct*100).toFixed(1):Math.round(S.pct*100)}%`,cx,cy+18);ls('3px');x.font=`500 17px ${FM}`;x.fillStyle='rgba(245,245,247,.5)';x.fillText('COMPLETE',cx,cy+52);x.textAlign='left';ls('0px');
@@ -1736,7 +1808,7 @@ function drawCard(cv,theme,tag){const S=shareStats(),x=cv.getContext('2d'),WD=10
   rows.forEach(([n,v,of])=>{x.font=`700 40px ${FF}`;ls('-1px');gtext(x,n,100,y,cam(n).c);x.fillStyle='#fff';x.font=`800 52px ${FF}`;x.textAlign='right';x.fillText(String(v),WD-170,y+2);x.font=`600 30px ${FF}`;x.fillStyle='rgba(245,245,247,.45)';x.fillText(`/ ${of}`,WD-100,y+2);x.textAlign='left';ls('0px');
     rr(x,100,y+24,WD-200,10,5);x.fillStyle='rgba(255,255,255,.08)';x.fill();if(v){const bw=Math.max(14,(WD-200)*Math.min(1,v/of)),bgd=x.createLinearGradient(100,0,100+bw,0);cam(n).c.forEach((c,i,a)=>bgd.addColorStop(i/(a.length-1),c));rr(x,100,y+24,bw,10,5);x.fillStyle=bgd;x.fill()}y+=118});
   const cols=[['MAIN WEAPON',S.main?S.main.n:'—',S.main?`${wDone(S.main)}/15${topTier(S.main)?' · '+topTier(S.main):''}`:''],['MASTERY',`${S.mast}/9`,'camos'],['CAMOS',`${S.done}`,`of ${S.tot}`]];
-  const cw=(WD-200)/3;cols.forEach(([k,v,s],i)=>{const X=100+i*cw;ls('4px');x.font=`600 17px ${FM}`;x.fillStyle='rgba(245,245,247,.45)';x.fillText(k,X,1150);ls('-1px');x.font=`800 ${v.length>11?34:44}px ${FF}`;x.fillStyle='#fff';x.fillText(v,X,1204);ls('0px');x.font=`500 22px ${FF}`;x.fillStyle='rgba(245,245,247,.55)';x.fillText(s,X,1240)});
+  const cw=(WD-200)/3;cols.forEach(([k,v,s],i)=>{const X=100+i*cw;ls('4px');x.font=`600 17px ${FM}`;x.fillStyle='rgba(245,245,247,.45)';x.fillText(k,X,1150);ls('-1px');x.fillStyle='#fff';x.fillText(fitText(x,v,'800',44,26,cw-24,FF),X,1204);ls('0px');x.fillStyle='rgba(245,245,247,.55)';x.fillText(fitText(x,s,'500',22,16,cw-24,FF),X,1240)});
   x.strokeStyle='rgba(255,255,255,.1)';x.lineWidth=1;x.beginPath();x.moveTo(100,1100);x.lineTo(WD-100,1100);x.stroke();
   ls('6px');x.font=`600 16px ${FM}`;x.fillStyle='rgba(245,245,247,.35)';x.textAlign='center';x.fillText('TRACKED WITH DAZZLE',WD/2,1290);x.textAlign='left';ls('0px');
   return T}
@@ -1803,6 +1875,157 @@ function scramble(el,text,dur=900){const ch='ABCDEFGHIJKLMNOPQRSTUVWXYZ012345678
 
 render();
 
+/* ============================================================
+   v6 — accounts (Firebase Auth) + cloud sync (Realtime Database)
+   The Firebase module at the end of the page fills window.FB.
+   If it can't load (offline), the tracker keeps working locally.
+   ============================================================ */
+const SYNC_KEYS=['w','mast','mode','upcoming','pref','fpref','sort','last','recent','tag'];
+const CID=Math.random().toString(36).slice(2,10);
+const AUTH={user:null,known:false,fb:false,status:'local',stop:null};
+let syncT=null,lastPushed='',applyingRemote=false;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const syncPayload=()=>{const o={};for(const k of SYNC_KEYS)if(state[k]!==undefined)o[k]=state[k];o.w=Object.fromEntries(Object.entries(state.w||{}).filter(([,x])=>x&&(x.m?.some(Boolean)||x.s?.some(Boolean)||x.g||x.p||x.h||x.py?.some(Boolean))));return JSON.stringify(o)};
+const hasProgress=s=>Object.values(s.w||{}).some(x=>x&&(x.m?.some(Boolean)||x.s?.some(Boolean)||x.g))||Object.values(s.mast||{}).some(a=>a?.some(Boolean));
+function setSync(s){AUTH.status=s;const d=$('#acct');if(d)d.dataset.s=s;const t=$('#syncTxt');if(t)t.textContent=syncLabel()}
+function syncLabel(){return{local:'Saved on this device only',pending:'Syncing…',ok:'Synced to your account',err:'Can’t reach sync right now. Changes are saved here and will upload later',denied:'Sync is blocked by the database rules'}[AUTH.status]||''}
+function queueSync(){if(!AUTH.user||!window.FB||applyingRemote)return;setSync('pending');clearTimeout(syncT);syncT=setTimeout(pushNow,1200)}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]);
+async function pushNow(){if(!AUTH.user)return;const d=syncPayload();if(d===lastPushed){setSync('ok');return}
+  try{await withTimeout(FB.push(AUTH.user.uid,{data:d,updatedAt:state.savedAt||Date.now(),client:CID}),15000);lastPushed=d;setSync('ok')}
+  catch(e){setSync(/permission/i.test(e.code||e.message)?'denied':'err')}}
+function applyData(obj){const keep={tab:state.tab,filter:state.filter,q:'',fx:state.fx};
+  state={w:{},mast:{mp:[0,0,0],dmz:[0,0,0],wz:[0,0,0]},mode:'mp',upcoming:false,pref:{},fpref:'any',sort:'close',...obj,...keep}}
+function mergeUnion(a,b){const out=JSON.parse(JSON.stringify(a));out.w=out.w||{};
+  for(const[id,x]of Object.entries(b.w||{})){const y=out.w[id]||(out.w[id]={m:[0,0,0,0,0,0,0,0],s:[0,0,0],g:0,p:0,h:0,py:[0,0,0,0]});
+    ['m','s','py'].forEach(k=>{y[k]=(y[k]||[]).map((v,i)=>v||(x[k]||[])[i]?1:0)});['g','p','h'].forEach(k=>{y[k]=y[k]||x[k]?1:0})}
+  out.mast=out.mast||{};for(const m of['mp','dmz','wz'])out.mast[m]=[0,1,2].map(i=>Math.max(out.mast[m]?.[i]||0,b.mast?.[m]?.[i]||0));
+  out.pref={...(b.pref||{}),...(out.pref||{})};out.tag=out.tag||b.tag;return out}
+async function onUser(u){AUTH.known=true;
+  if(!u){AUTH.user=null;if(AUTH.stop){AUTH.stop();AUTH.stop=null}setSync('local');paintAcct();if(!lsGet('dz-guest'))showAuth();else hideAuth(true);return}
+  AUTH.user=u;lsSet('dz-guest',null);hideAuth();paintAcct();setSync('pending');
+  const owner=lsGet('dz-owner'),local=JSON.parse(syncPayload());local.savedAt=state.savedAt||0;
+  let remote=null;try{const r=await withTimeout(FB.pull(u.uid),10000);if(r&&r.data)remote={...JSON.parse(r.data),savedAt:r.updatedAt||0}}
+  catch(e){setSync(/permission/i.test(e.code||e.message)?'denied':'err');if(owner!==u.uid){applyData({});save(true)}lsSet('dz-owner',u.uid);render(true);watchRemote(u);return}
+  let next;
+  if(owner===u.uid)next=remote&&remote.savedAt>local.savedAt?remote:local;
+  else if(owner&&owner!=='guest')next=remote||{};
+  else next=remote?(hasProgress(local)?mergeUnion(remote,local):remote):local;
+  if(!next.tag&&u.name)next.tag=u.name;
+  applyingRemote=true;applyData(next);applyingRemote=false;state.savedAt=Date.now();lsSet('dz-owner',u.uid);save(true);render(true);
+  lastPushed=remote&&next===remote?syncPayload():'';
+  if(next!==remote)await pushNow();else setSync('ok');
+  watchRemote(u)}
+function watchRemote(u){if(AUTH.stop)AUTH.stop();try{AUTH.stop=FB.watch(u.uid,v=>{if(!v||!v.data||v.client===CID||!AUTH.user)return;if((v.updatedAt||0)<=(state.savedAt||0))return;
+  applyingRemote=true;applyData(JSON.parse(v.data));state.savedAt=v.updatedAt;lastPushed=v.data;save(true);applyingRemote=false;render(true);setSync('ok');toast('','Progress updated','Synced from another device','Synced',1)})}catch(e){}}
+
+/* ---------- login screen ---------- */
+let auMode='in';
+const AUERR={'auth/invalid-credential':'That email and password don’t match.','auth/wrong-password':'That email and password don’t match.','auth/user-not-found':'No account uses that email yet. Create one instead.',
+  'auth/email-already-in-use':'There’s already an account with that email. Sign in instead.','auth/invalid-email':'That email doesn’t look right.','auth/missing-password':'Enter your password.',
+  'auth/weak-password':'Use at least 6 characters.','auth/password-does-not-meet-requirements':'That password doesn’t meet the requirements.','auth/too-many-requests':'Too many tries. Wait a minute, then try again.',
+  'auth/network-request-failed':'Can’t reach the server. Check your connection.','auth/operation-not-allowed':'Email sign-in isn’t turned on for this app yet.','auth/user-disabled':'This account has been disabled.',timeout:'The server took too long to answer. Try again.'};
+function auMsg(e){return AUERR[e?.code]||'Something went wrong. Try again.'}
+function buildAuth(){const d=document.createElement('div');d.id='auth';d.className='auth';
+  d.innerHTML=`<div class="aubg"><i></i><i></i><i></i></div><div class="aubox" role="dialog" aria-labelledby="auh">
+   <div class="aulogo">DAZZLE</div>
+   <div class="auwait" id="auWait"><span class="spin"></span>Checking your login…</div>
+   <div class="aumain" id="auMain">
+   <h1 id="auh">Welcome back.</h1><p class="ausub" id="aus">Sign in to sync your camos across every device.</p>
+   <div class="seg" id="auseg"><button type="button" data-am="in" class="on">Sign in</button><button type="button" data-am="up">Create account</button></div>
+   <form id="auf" novalidate>
+    <label class="fld" id="fTag" hidden><span>Gamertag <em>optional</em></span><input id="auTag" autocomplete="nickname" maxlength="18" spellcheck="false"></label>
+    <label class="fld"><span>Email</span><input id="auEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></label>
+    <label class="fld"><span>Password</span><input id="auPw" type="password" autocomplete="current-password" required><button type="button" class="eye" id="auEye">Show</button></label>
+    <label class="fld" id="fPw2" hidden><span>Confirm password</span><input id="auPw2" type="password" autocomplete="new-password"></label>
+    <div class="aurow"><label class="sw"><input type="checkbox" id="auRem" ${lsGet('dz-rem')==='0'?'':'checked'}><i></i><span>Remember my login</span></label><button type="button" class="aulink" id="auForgot">Forgot password?</button></div>
+    <div class="auerr" id="auErr" role="alert"></div>
+    <button class="btn pri aubtn" id="auGo" type="submit">Sign in</button>
+   </form>
+   <div class="auor"><span>or</span></div>
+   <button type="button" class="btn auguest" id="auGuest">Continue without an account</button>
+   <p class="aufine" id="auFine">Without an account, progress is saved on this device only.</p></div></div>`;
+  document.body.appendChild(d);
+  const em=$('#auEmail');em.value=lsGet('dz-email')||'';
+  $$('[data-am]').forEach(b=>b.onclick=()=>auSet(b.dataset.am));
+  $('#auEye').onclick=()=>{const p=$('#auPw'),s=p.type==='password';p.type=s?'text':'password';$('#fPw2 input').type=p.type;$('#auEye').textContent=s?'Hide':'Show'};
+  $('#auForgot').onclick=async()=>{const e=em.value.trim();if(!e){auErr('Enter your email first, then tap “Forgot password?”.');em.focus();return}
+    if(!window.FB){auErr('Can’t reach the sign-in server right now.');return}
+    try{await withTimeout(FB.reset(e),12000);auErr(`If an account uses ${e}, a reset link is on its way.`,1)}catch(x){auErr(auMsg(x))}};
+  $('#auGuest').onclick=()=>{lsSet('dz-guest','1');if(lsGet('dz-owner')&&lsGet('dz-owner')!=='guest'){applyData({});save(true);render(true)}lsSet('dz-owner','guest');hideAuth();paintAcct()};
+  $('#auf').onsubmit=async e=>{e.preventDefault();auErr('');
+    const email=em.value.trim(),pw=$('#auPw').value,rem=$('#auRem').checked,tag=$('#auTag').value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(email)){auErr(AUERR['auth/invalid-email']);em.focus();return}
+    if(pw.length<6){auErr(auMode==='up'?AUERR['auth/weak-password']:AUERR['auth/missing-password']);$('#auPw').focus();return}
+    if(auMode==='up'&&pw!==$('#auPw2').value){auErr('Those passwords don’t match.');$('#auPw2').focus();return}
+    if(!window.FB){auErr('Can’t reach the sign-in server. You can continue without an account and sign in later.');return}
+    const go=$('#auGo');go.disabled=true;go.innerHTML=`<span class="spin"></span>${auMode==='up'?'Creating account…':'Signing in…'}`;
+    try{lsSet('dz-rem',rem?'1':'0');lsSet('dz-email',rem?email:null);
+      await withTimeout(auMode==='up'?FB.signUp(email,pw,tag,rem):FB.signIn(email,pw,rem),20000);
+      if(auMode==='up'&&tag){state.tag=tag;save()}FB.log(auMode==='up'?'sign_up':'login',{method:'password'})}
+    catch(x){auErr(auMsg(x))}
+    finally{go.disabled=false;go.textContent=auMode==='up'?'Create account':'Sign in'}}}
+function auSet(m){auMode=m;const up=m==='up';$$('[data-am]').forEach(b=>b.classList.toggle('on',b.dataset.am===m));
+  $('#fTag').hidden=!up;$('#fPw2').hidden=!up;$('#auForgot').hidden=up;$('#auGo').textContent=up?'Create account':'Sign in';
+  $('#auh').textContent=up?'Make it yours.':'Welcome back.';$('#aus').textContent=up?'Create an account to keep your camos safe and synced everywhere.':'Sign in to sync your camos across every device.';
+  $('#auPw').autocomplete=up?'new-password':'current-password';$('#auPw').placeholder=up?'At least 6 characters':'';auErr('')}
+function auErr(t,ok){const e=$('#auErr');e.textContent=t;e.classList.toggle('ok',!!ok);if(t&&!ok){const b=$('.aubox');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}}
+function showAuth(mode){const a=$('#auth');if(!a)return;if(mode)auSet(mode);
+  $('#auMain').hidden=false;$('#auWait').hidden=true;
+  a.classList.add('on');document.body.classList.add('lock');closePal&&closePal();
+  setTimeout(()=>{const t=$('#auEmail');if(t&&!t.value&&FINE)t.focus()},350)}
+function hideAuth(instant){const a=$('#auth');if(!a||!a.classList.contains('on'))return;a.classList.add('out');
+  setTimeout(()=>{a.classList.remove('on','out');if(!sheetId)document.body.classList.remove('lock')},instant?0:520);
+  if(!instant&&AUTH.user){toast('',`Signed in${AUTH.user.name?' as '+AUTH.user.name:''}`,AUTH.user.email,'Welcome',1);if(!RM)setTimeout(()=>shower(fxOf('Platinum','m')),200)}}
+const USER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+function paintAcct(){const b=$('#acct');if(!b)return;const u=AUTH.user;
+  b.innerHTML=u?`<span class="av">${esc((u.name||u.email||'?')[0].toUpperCase())}</span><i class="sd"></i>`:USER;b.title=u?`Account · ${u.email}`:'Sign in';b.dataset.s=AUTH.status}
+function acctHTML(){const u=AUTH.user;
+  if(!u)return `<div class="acbox"><div class="acav">${USER}</div><div><b>You’re not signed in</b><span>Progress is saved on this device only.</span></div><button class="btn pri" id="acIn">Sign in or create account</button></div>`;
+  return `<div class="acbox"><div class="acav"><span>${esc((u.name||u.email)[0].toUpperCase())}</span></div><div><b>${esc(u.name||'Signed in')}</b><span>${esc(u.email)}</span><span class="acsync"><i class="sd" data-s="${AUTH.status}"></i><em id="syncTxt">${syncLabel()}</em></span></div>
+    <div class="acbtns"><button class="btn" id="acReset">Change password</button><button class="btn" id="acOut">Sign out</button></div></div>`}
+function bindAcct(){
+  $('#acIn')&&($('#acIn').onclick=()=>{closeModal();showAuth('in')});
+  $('#acOut')&&($('#acOut').onclick=async()=>{clearTimeout(syncT);if(AUTH.status==='pending')await pushNow();closeModal();lsSet('dz-guest',null);
+    try{await FB.signOut()}catch(e){}applyData({});state.savedAt=0;lsSet('dz-owner',null);save(true);render(true);toast('','Signed out','Your progress is safe in your account','Bye',1)});
+  $('#acReset')&&($('#acReset').onclick=async()=>{try{await withTimeout(FB.reset(AUTH.user.email),12000);toast('','Check your email',`Reset link sent to ${AUTH.user.email}`,'Sent',1)}catch(e){toast('','Couldn’t send it',auMsg(e),'Error',1)}})}
+window.DZ={fbReady(){AUTH.fb=true},onUser,fail(){AUTH.fbFail=true;if(!AUTH.known){AUTH.known=true;if(!lsGet('dz-guest'))showAuth()}}};
+buildAuth();
+(function(){const n=document.createElement('button');n.className='gear acct';n.id='acct';n.setAttribute('aria-label','Account');n.dataset.s='local';
+  const set=$('#set');set.parentNode.insertBefore(n,set);n.onclick=()=>{if(AUTH.user)$('#set').click();else showAuth('in')};paintAcct()})();
+/* show the login screen right away for anyone who hasn't chosen guest mode; a remembered session closes it a moment later */
+if(!lsGet('dz-guest')){$('#auth').classList.add('on');document.body.classList.add('lock');$('#auMain').hidden=true;$('#auWait').hidden=false;
+  setTimeout(()=>{if(!AUTH.user){$('#auWait').hidden=true;$('#auMain').hidden=false}},AUTH.known?0:2500)}
+setTimeout(()=>{if(!AUTH.fb)DZ.fail()},9000);
+
+window.__dzq=queueSync;
+
 </script>
+<script type="module">
+/* Firebase: accounts + cloud sync. Web config keys are public by design;
+   access is protected by the Realtime Database security rules. */
+const V='https://www.gstatic.com/firebasejs/13.4.0/';
+const firebaseConfig={apiKey:"AIzaSyD0W2xO6l0kw6WF7Ta-YifiaJsa6o2jd78",authDomain:"dazzle-9032e.firebaseapp.com",databaseURL:"https://dazzle-9032e-default-rtdb.firebaseio.com",projectId:"dazzle-9032e",storageBucket:"dazzle-9032e.firebasestorage.app",messagingSenderId:"436030819812",appId:"1:436030819812:web:8d93f930e4888631dd4bf1",measurementId:"G-J18K2L851W"};
+try{
+  const [A,U,D]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-database.js')]);
+  const app=A.initializeApp(firebaseConfig),auth=U.getAuth(app),db=D.getDatabase(app);
+  const node=uid=>D.ref(db,'users/'+uid);
+  const persist=r=>U.setPersistence(auth,r?U.browserLocalPersistence:U.browserSessionPersistence);
+  window.FB={
+    async signIn(email,pw,remember){await persist(remember);return U.signInWithEmailAndPassword(auth,email,pw)},
+    async signUp(email,pw,tag,remember){await persist(remember);const c=await U.createUserWithEmailAndPassword(auth,email,pw);if(tag){await U.updateProfile(c.user,{displayName:tag});window.DZ.onUser({uid:c.user.uid,email:c.user.email,name:tag})}return c},
+    reset:email=>U.sendPasswordResetEmail(auth,email),
+    signOut:()=>U.signOut(auth),
+    async pull(uid){const s=await D.get(node(uid));return s.exists()?s.val():null},
+    push:(uid,data)=>D.set(node(uid),data),
+    watch:(uid,cb)=>D.onValue(node(uid),s=>cb(s.val())),
+    log(){}
+  };
+  window.DZ.fbReady();
+  U.onAuthStateChanged(auth,u=>window.DZ.onUser(u?{uid:u.uid,email:u.email,name:u.displayName||''}:null));
+  import(V+'firebase-analytics.js').then(async M=>{if(await M.isSupported()){const an=M.getAnalytics(app);window.FB.log=(n,p)=>{try{M.logEvent(an,n,p)}catch(e){}}}}).catch(()=>{});
+}catch(e){console.warn('Firebase unavailable, running offline',e);window.DZ&&window.DZ.fail()}
+</script>
+
 </body>
 </html>
