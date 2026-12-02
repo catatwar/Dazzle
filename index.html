@@ -660,6 +660,31 @@ kbd{font:600 11px var(--mono);padding:2px 6px;border-radius:6px;background:var(-
 .intel{grid-template-columns:1.7fr 1fr!important}.tierbox{grid-row:span 2}
 .hcta .btn{white-space:nowrap}
 @media (max-width:640px){.intel{grid-template-columns:1fr 1fr!important}.tierbox{grid-row:auto}.tb .tbig{font-size:28px}}
+
+/* ---- v5 battery saver: same look, no continuous repaints ---- */
+.paused *,.paused *::before,.paused *::after{animation-play-state:paused!important}
+.cls,.mcol,.gsteps{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.lite .grain{display:none}
+.lite .aur i{filter:none!important;mix-blend-mode:normal!important;animation:none!important;width:620px;height:620px}
+.lite .aur i:nth-child(1){background:radial-gradient(closest-side,rgba(107,77,255,.55),transparent)!important}
+.lite .aur i:nth-child(2){background:radial-gradient(closest-side,rgba(255,59,48,.4),transparent)!important}
+.lite .aur i:nth-child(3){background:radial-gradient(closest-side,rgba(22,198,224,.42),transparent)!important}
+.lite .aur i:nth-child(4){background:radial-gradient(closest-side,rgba(245,200,76,.3),transparent)!important}
+.lite .beam{animation:none!important;background:conic-gradient(from 210deg,transparent 0 55%,var(--bc,#fff) 78%,transparent 96%)}
+.lite .cg.anim,.lite .cg.holo,.lite .atag,.lite .atag i,.lite .ratecta.loud .rci,.lite .item.next .ck,.lite .tile.next .ck,.lite .shcard .sheen,.lite .hudrow .live::before,.lite .toast .bd::after{animation:none!important}
+.lite .item.next .ck,.lite .tile.next .ck{box-shadow:inset 0 0 0 2px var(--blue),0 0 0 4px rgba(41,151,255,.18)}
+.lite .wt::before,.lite .st::before,.lite .fp::before{filter:none!important;background:radial-gradient(closest-side,var(--glow,transparent),transparent)!important;opacity:.3}
+.lite .tierbox:before{filter:none!important;background:radial-gradient(closest-side,var(--tc,#888),transparent)!important;opacity:.22}
+.lite .gnav,.lite .lnav,.lite .shead{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lite .gnav{background:rgba(16,16,17,.97)}.lite .lnav{background:rgba(0,0,0,.95)}.lite .shead{background:rgba(22,22,23,.98)}
+.lite .toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(44,44,47,.98)}
+.lite .modal{backdrop-filter:none!important;background:rgba(0,0,0,.78)}
+.lite .pscrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.78)}
+.lite .pbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#1d1d1f}
+.lite .marq .tr{animation-duration:100s}
+.lite .wt,.lite .fyc2{will-change:auto}
+.fxrow{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap;align-items:center}.fxrow>span{font-size:14px;color:var(--tx2);margin-right:6px}
+.metah{margin:6px 0 18px}.metah h3{font-size:24px;letter-spacing:-.03em;margin:8px 0 4px}.fyc2.meta{min-height:250px}
 </style>
 
 </head>
@@ -1061,10 +1086,12 @@ const openLo=new Set();let sheetId=null;
 
 const active=()=>W.filter(w=>!w.up||state.upcoming);
 const launch=()=>W.filter(w=>!w.s1&&!w.up);
-const cnt=k=>launch().reduce((a,w)=>a+(ws(w.id)[k]?1:0),0);/* the 33 count = launch weapons; S1 guns have their own tracks */
+const cnt=k=>W.filter(w=>!w.up).reduce((a,w)=>a+(ws(w.id)[k]?1:0),0);/* any weapon counts toward the 33, as the in-game text is a count */
+const classAll=c=>W.filter(x=>x.c===c&&!x.up),classNeed=c=>classLaunch(c).length,classGold=c=>classAll(c).filter(x=>ws(x.id).g).length;
+const gTxt=c=>`Gold on ${classNeed(c)} ${classNeed(c)===1?single(c):CLSNAME[c].toLowerCase()} (${Math.min(classGold(c),classNeed(c))} of ${classNeed(c)})`;
 const classLaunch=c=>W.filter(x=>x.c===c&&!x.up&&!x.s1);
 function goldReady(w){const s=ws(w.id);return s.m.every(Boolean)&&s.s.every(Boolean)}
-function classGoldAll(c){return classLaunch(c).every(x=>ws(x.id).g)}
+function classGoldAll(c){return classGold(c)>=classNeed(c)}
 function hasDiv(w){return !!ws(w.id).h&&cnt('h')>=33}
 function wDone(w){const s=ws(w.id);return s.m.filter(Boolean).length+s.s.filter(Boolean).length+(s.g?1:0)+(s.p?1:0)+(s.h?1:0)+(hasDiv(w)?1:0)}
 function topTier(w){return hasDiv(w)?'Divergence':ws(w.id).h?'Harmonic Break':ws(w.id).p?'Platinum':ws(w.id).g?'Gold':null}
@@ -1078,7 +1105,7 @@ function lbl(w,x){if(x.startsWith('py'))return PYRO[+x[2]][0];if(x[0]==='m')retu
 const seqOf=x=>x.startsWith('py')?PSEQ:SEQ;
 function gate(w,x){const s=ws(w.id);if(hasX(s,x))return null;const q=seqOf(x),i=q.indexOf(x);
   if(i>0&&!hasX(s,q[i-1]))return `Claim ${lbl(w,q[i-1])} first`;
-  if(x==='p'&&!classGoldAll(w.c)){const cl=classLaunch(w.c);return `Needs Gold on every ${CLSNAME[w.c].replace(/s$/,'').toLowerCase()} (${cl.filter(z=>ws(z.id).g).length} of ${cl.length})`}
+  if(x==='p'&&!classGoldAll(w.c))return `Needs ${gTxt(w.c)}`;
   if(x==='h'&&cnt('p')<33)return `Needs Platinum on all 33 launch weapons (${cnt('p')} of 33)`;return null}
 function ungate(w,x){const s=ws(w.id),q=seqOf(x),i=q.indexOf(x);if(i<q.length-1&&hasX(s,q[i+1]))return `Unclaim ${lbl(w,q[i+1])} first`;return null}
 function nextUp(w,q=SEQ){const s=ws(w.id);for(const x of q)if(!hasX(s,x))return{x,blocked:!!gate(w,x)};return null}
@@ -1137,7 +1164,7 @@ function animTag(n){if(ANIMATED.has(n))return '<span class="atag"><i></i>Animate
 
 /* ---- progress helpers ---- */
 const COMPX=['g','p','h'];
-function hardGate(w,x){if(x==='p'&&!classGoldAll(w.c)){const cl=classLaunch(w.c);return `Gold on every ${CLSNAME[w.c].replace(/s$/,'').toLowerCase()} (${cl.filter(z=>ws(z.id).g).length} of ${cl.length})`}
+function hardGate(w,x){if(x==='p'&&!classGoldAll(w.c))return gTxt(w.c);
   if(x==='h'&&cnt('p')<33)return `Platinum on all 33 launch weapons (${cnt('p')} of 33)`;return null}
 function stepsToNext(w){const s=ws(w.id);let n=0;for(const x of SEQ){if(hasX(s,x))continue;n++;if(COMPX.includes(x))return{n,x,hard:hardGate(w,x)};}return null}
 function sortKey(w){const t=stepsToNext(w);if(!t)return 1e4;return (t.hard&&t.n===1?1e3:0)+t.n*10-wDone(w)*.1}
@@ -1146,7 +1173,7 @@ function started(w){const s=ws(w.id);return s.m.some(Boolean)}
 function pref(id){return (state.pref||{})[id]||0}
 const THUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm0 0 4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8a2 2 0 0 1-2 1.7H7"/></svg>';
 function setPref(id,v){state.pref=state.pref||{};state.pref[id]=state.pref[id]===v?0:v;save();
-  const p=state.pref[id];toast('',WBY[id].n,p>0?'Recommended more':p<0?'Hidden from picks':'Preference cleared',p>0?'Liked':p<0?'Disliked':'Reset',1)}
+  const p=state.pref[id];toast('',WBY[id].n,p>0?'More guns like this in your picks':p<0?'Hidden from picks':'Preference cleared',p>0?'Liked':p<0?'Disliked':'Reset',1)}
 /* ============================================================
    FX
    ============================================================ */
@@ -1154,13 +1181,17 @@ const BIG={Gold:{n:80,v:9},Platinum:{n:95,v:9.5},'Harmonic Break':{n:120,v:10.5}
 function fxOf(name,kind){const C=cam(name);const cols=C===NEUTRAL?(kind==='mil'?['#2997ff','#9ccfff','#ffffff']:['#64d2ff','#2997ff','#ffffff']):C.c;
   const b=BIG[name]||(kind==='mil'?{n:16,v:6}:kind==='sp'?{n:32,v:7}:kind==='py'?{n:50,v:8}:kind==='m'?{n:170,v:12}:{n:60,v:8.5});return{cols,...b}}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCHY=matchMedia('(hover:none),(pointer:coarse)').matches;
+function applyFx(){const m=state.fx||'auto',lite=m==='lite'||(m==='auto'&&(TOUCHY||RM));document.documentElement.classList.toggle('lite',lite);return lite}
+let LITE=applyFx();
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('paused',document.hidden));
 const cv=document.getElementById('fx'),cx=cv.getContext('2d');let parts=[],running=false;
-function sizeCv(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+function sizeCv(){const d=Math.min(devicePixelRatio||1,LITE?1.5:2);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
 sizeCv();addEventListener('resize',sizeCv);
-function burst(x,y,f,mult=1){if(RM)return;const n=Math.round(f.n*mult);
+function burst(x,y,f,mult=1){if(RM)return;const n=Math.round(f.n*mult*(LITE?.55:1));
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=f.v*(.35+Math.random()*.9);
     parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-f.v*.45,g:.22,life:1,dec:.008+Math.random()*.014,s:2+Math.random()*4.5,c:f.cols[i%f.cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,sh:Math.random()<.35})}loop()}
-function shower(f){if(RM)return;for(let i=0;i<f.n*1.3;i++)parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*4,g:.06,life:1,dec:.004+Math.random()*.004,s:3+Math.random()*5,c:f.cols[i%f.cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.3,sh:false});loop()}
+function shower(f){if(RM)return;for(let i=0;i<f.n*(LITE?.7:1.3);i++)parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*4,g:.06,life:1,dec:.004+Math.random()*.004,s:3+Math.random()*5,c:f.cols[i%f.cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.3,sh:false});loop()}
 function loop(){if(running)return;running=true;requestAnimationFrame(step)}
 function step(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
   for(const p of parts){p.vy+=p.g;p.vx*=.985;p.vy*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=p.dec;cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.4));cx.fillStyle=cx.strokeStyle=p.c;
@@ -1262,7 +1293,7 @@ function renderArsenal(){
     <div class="prog"><div class="row"><span class="mono" style="font-size:11px;letter-spacing:.14em">OVERALL</span><b class="num">${pct<10&&pct>0?pct.toFixed(1):Math.round(pct)}% · ${done} of ${tot}</b></div><div class="track"><i style="width:${pct}%"></i></div></div><div class="hcta"><button class="btn pri" data-share>${SHARE} Share progress</button><button class="btn" data-qr>${THUP} Rate your guns</button></div></section>
   <section class="bento">
     ${stTile('Divergence',W.filter(hasDiv).length,L,cnt('h')>=33?'Earned — every Mastery ladder is open.':'Silver, prismatic, animated. Awarded at 33 Harmonic Break.','div','04 · Completionist')}
-    ${stTile('Gold',cnt('g'),L,'Weapons with Gold','gold','01')}
+    ${stTile('Gold',cnt('g'),W.filter(w=>!w.up).length,'Weapons with Gold','gold','01')}
     ${stTile('Platinum',cnt('p'),33,'33 opens Harmonic Break','plat','02')}
     ${stTile('Harmonic Break',cnt('h'),33,'33 earns Divergence','hb','03')}
   </section>
@@ -1275,8 +1306,8 @@ function renderArsenal(){
 function classesHTML(){const q=state.q.trim().toLowerCase();let h='',ci=0,wi=0;
   for(const [k,n] of CLASSES){ci++;if(state.filter!=='all'&&state.filter!==k)continue;
     let list=active().filter(w=>w.c===k);if(q)list=list.filter(w=>w.n.toLowerCase().includes(q)||w.sp.some(s=>s[0].toLowerCase().includes(q)));if(!list.length)continue;if(state.sort!=='default')list=[...list].sort((a,b)=>sortKey(a)-sortKey(b));
-    const cl=classLaunch(k),g=cl.filter(x=>ws(x.id).g).length;
-    h+=`<section class="cls"><div class="ix rv">${String(ci).padStart(2,'0')} / 09 — ${k}</div><h2 class="rv">${n}.</h2><p class="sub rv">${cg('Gold',`Gold ${g} of ${cl.length}`)} · ${g===cl.length?cg('Platinum','Platinum challenges open'):'Platinum opens when every one has Gold'}</p><div class="grid">`;
+    const N=classNeed(k),g=Math.min(classGold(k),N),hasS1=classAll(k).some(x=>x.s1);
+    h+=`<section class="cls"><div class="ix rv">${String(ci).padStart(2,'0')} / 09 — ${k}</div><h2 class="rv">${n}.</h2><p class="sub rv">${cg('Gold',`Gold ${g} of ${N}`)} · ${g>=N?cg('Platinum','Platinum challenges open'):`Platinum opens at ${N} Gold${N>1?'s':''}${hasS1?' (Season 1 guns count)':''}`}</p><div class="grid">`;
     for(const w of list){wi++;const d=wDone(w),tt=topTier(w),nx=nextUp(w);
       const line=tt?cg(tt):`<span style="color:var(--tx3)">No completionist yet</span>`;
       const st2=stepsToNext(w),away=st2?(st2.hard&&st2.n===1?`<span class="away wait">Waiting on class</span>`:`<span class="away">${st2.n} to ${lbl(w,st2.x)}</span>`):'';
@@ -1380,14 +1411,14 @@ function renderGuide(){const st=(n,t,d,c)=>`<div class="gs rv"><div class="n">${
   ${st('01','Military','Eight camos per weapon. Unlocked automatically as the weapon levels up.')}
   ${st('02','Special','Three weapon-specific challenges that open as you level. DMZ versions need more kills because AI counts.')}
   ${st('03','Gold','All 8 Military and 3 Special on the weapon, then 15 kills in one Multiplayer match (100 in a DMZ match).','Gold')}
-  ${st('04','Platinum','Gold on every weapon in the class, then a class challenge — headshots for assault rifles, prone kills for snipers, and so on.','Platinum')}
+  ${st('04','Platinum','Gold on as many guns in the class as it launched with (8 assault rifles, 5 SMGs, 2 shotguns…; Season 1 guns count toward it), then a class challenge — headshots for assault rifles, prone kills for snipers, and so on.','Platinum')}
   ${st('05','Harmonic Break','Platinum on all 33 launch weapons, then a second class challenge.','Harmonic Break')}
   ${st('06','Divergence','Awarded for completing 33 Harmonic Break challenges. Opens every Mastery ladder.','Divergence')}
   ${st('07','Mastery','Multiplayer: '+cg('Mercurial Drift')+' → '+cg('Polyatomic Reforged')+' → '+cg('Orion Reforged')+'<br>DMZ: '+cg('Chiral')+' → '+cg('Ripple Tide')+' → '+cg('Helio')+'<br>Warzone: '+cg('Parallax')+' → '+cg('Damascus Reforged')+' → '+cg('Empyros'))}
   ${st('08','Flashpoint','The hidden global mastery for earning all nine.','Flashpoint')}
   ${st('+','Pyroclast','A separate Weapon Prestige track: Pyroclast, Terminus, Scatter (Prestige Master 150) and Cascade (Prestige Master 250).','Pyroclast Cascade')}
   ${st('◐','Animated camos','<span class="atag"><i></i>Animated</span> '+cg('Harmonic Break')+' is the first animated camo on the track, followed by '+cg('Divergence')+', all nine Mastery camos and the top three Pyroclast tiers ('+cg('Pyroclast Terminus','Terminus')+', '+cg('Pyroclast Scatter','Scatter')+', '+cg('Pyroclast Cascade','Cascade')+'). Military, Special, Gold, Platinum and base Pyroclast are static. Flashpoint’s look hasn’t been shown yet.')}
-  ${st('★','For You','Picks on the Arsenal page favor what you can finish soonest: guns close to Gold, the last gun in a class without Gold (that opens Platinum for the class), open Platinum and Harmonic Break challenges, and what you played recently. Likes, your fire-rate choice and tier come next. Like a gun to boost it, or dislike it to hide it. Open any loadout to see the best mode and maps for that challenge.')}
+  ${st('★','For You','Picks on the Arsenal page favor what you can finish soonest: guns close to Gold, the last gun in a class without Gold (that opens Platinum for the class), open Platinum and Harmonic Break challenges, and what you played recently. Then guns similar to ones you liked, your fire-rate choice, and tier. Dislike a gun to hide it. Once you’ve finished everything, you get the top four meta weapons. Open any loadout to see the best mode and maps for that challenge.')}
   ${st('?','Loadouts','Open any weapon and tap Loadout on a challenge for a build using that gun’s real attachments, picked for the challenge type. Faded attachments are filled in from the gun’s meta build.')}
   </div>`}
 
@@ -1398,10 +1429,12 @@ $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 $('#set').onclick=()=>{
   openModal(`<h3>Settings</h3>
    <label class="tgl"><input type="checkbox" id="upc" ${state.upcoming?'checked':''}> Show Season 1 Reloaded weapons (JAK 12, ZLR Talonhawk)</label>
+   <div class="fxrow"><span>Effects</span>${[['auto','Auto'],['full','Full'],['lite','Battery saver']].map(([k,l])=>`<button class="chip ${(state.fx||'auto')===k?'on':''}" data-fx="${k}">${l}</button>`).join('')}</div>
+   <p style="font-size:12.5px;color:var(--tx3);margin:0 0 14px">Auto uses Battery saver on phones and tablets: the same look, but backgrounds and shimmer effects stay still instead of animating.</p>
    <div class="btns"><button class="btn" id="exp">Export progress</button><button class="btn" id="imp">Import</button><button class="btn" id="demo">Preview animations</button><button class="btn red" id="rst">Reset all</button></div>
    <input type="file" id="impf" accept="application/json" style="display:none">
    <h3 style="margin-top:24px;font-size:20px">About the data</h3>
-   <p>33 launch weapons plus the Cronen Osprey and CSG-35 from Season 1. Verified Dec 1, 2026: Season 1 weapons against Call of Duty’s official weapon pages; every other Special camo challenge, Military level and Special opening level cross-checked against at least two independent trackers. Where trackers disagree, the weapon shows a yellow “sources differ” note. The “33” counts (Platinum for Harmonic Break, Harmonic Break for Divergence) use the 33 launch weapons. Activision’s wording points that way, but it hasn’t explicitly excluded the Season 1 guns. Camos must be claimed in the order the game unlocks them (Military 1–8 → Special by opening level → Gold → Platinum → Harmonic Break; Pyroclast 1–4), and can only be unclaimed from the top down. Challenge wording is paraphrased; if the in-game text disagrees, the game wins. Camo name colors follow published descriptions of each camo (Flashpoint’s look hasn’t been described). Loadouts are rule-based picks by attachment type, not pro-tested builds. Fire rate and magazine size come from the official launch weapon list (Krait P68 is listed in BPM). Tier ratings average up to four published tier lists (S=5 … D=1); the source count is shown on each weapon. Strategies are short summaries of the official weapon descriptions and tier-list role notes.</p>
+   <p>33 launch weapons plus the Cronen Osprey and CSG-35 from Season 1. Verified Dec 1–2, 2026: Season 1 weapons against Call of Duty’s official weapon pages; every other Special camo challenge, Military level and Special opening level cross-checked against at least two independent trackers. Where trackers disagree, the weapon shows a yellow “sources differ” note. Unlocks are counts, matching the in-game wording (“Complete 8 Gold Camo Challenges using Assault Rifles”): Platinum opens once a class has as many Golds as it launched with, Harmonic Break once you have Platinum on any 33 weapons, and Divergence at 33 Harmonic Breaks. Season 1 guns count toward all three. Camos must be claimed in the order the game unlocks them (Military 1–8 → Special by opening level → Gold → Platinum → Harmonic Break; Pyroclast 1–4), and can only be unclaimed from the top down. Challenge wording is paraphrased; if the in-game text disagrees, the game wins. Camo name colors follow published descriptions of each camo (Flashpoint’s look hasn’t been described). Loadouts are rule-based picks by attachment type, not pro-tested builds. Fire rate and magazine size come from the official launch weapon list (Krait P68 is listed in BPM). Tier ratings average up to four published tier lists (S=5 … D=1); the source count is shown on each weapon. Strategies are short summaries of the official weapon descriptions and tier-list role notes.</p>
    <div class="srcs"><b>Sources</b><br>
    <a href="https://callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-launch-multiplayer-operators-weapons-equipment-create-a-class" target="_blank">Call of Duty — MW4 launch weapons</a><br>
    <a href="https://www.callofduty.com/blog/2026/10/call-of-duty-modern-warfare-4-warzone-season-1-announcement" target="_blank">Call of Duty — Season 1 announcement</a><br>
@@ -1441,47 +1474,58 @@ const NOMETA=c=>c==='LA'||c==='ME';
 const single=c=>CLSNAME[c].replace(/s$/,'').toLowerCase();
 function tierPill(id,size){const t=tierOf(id);if(!t)return '';return `<span class="tpill t${t.letter} ${size||''}" title="${t.letter} tier · ${TIERWORD[t.letter]}. ${TIERDESC[t.letter]} Average of ${t.n} published tier list${t.n>1?'s':''}."><b>${t.letter}</b><span>tier</span></span>`}
 function likeBtns(id,labels){const p=pref(id);return `<span class="lk3 ${labels?'lab':''}"><button class="lb ${p>0?'on':''}" data-like="${id}" aria-label="Like" title="Like: show it more in your picks">${THUP}${labels?'<span>Like</span>':''}</button><button class="lb dn ${p<0?'on':''}" data-dislike="${id}" aria-label="Dislike" title="Dislike: hide it from your picks">${THUP}${labels?'<span>Hide</span>':''}</button></span>`}
+const ROLEX={squall:'long',patriot:'long',oden:'long',type73:'hold',apoc:'hold',finn:'hold'},ROLEC={AR:'mid',SMG:'close',SG:'close',LMG:'hold',MR:'long',SR:'long',PI:'close',LA:'util',ME:'close'};
+const roleOf=w=>ROLEX[w.id]||ROLEC[w.c];
+function simW(a,b){let s=0;if(a.c===b.c)s+=.5;if(roleOf(a)===roleOf(b))s+=.25;const ra=INTEL[a.id]?.rpm,rb=INTEL[b.id]?.rpm;
+  if(ra&&rb&&!NOMETA(a.c)&&!NOMETA(b.c))s+=.25*Math.max(0,1-Math.abs(Math.log(ra/rb))/Math.log(3));return Math.min(1,s)}
 const rated=()=>Object.values(state.pref||{}).filter(Boolean).length;
 
 /* ---------- recommender ---------- */
 const EASY=new Set(['match','hip','ads','double','crouch','move','rapid','pb']),HARD=new Set(['long','oneshot','streak','noreload','qs','ledge','Lstreak','behind']);
 function stepsToGold(w){const s=ws(w.id);if(s.g)return 0;let n=0;for(const x of SEQ){if(x==='g')return n+1;if(!hasX(s,x))n++}return n}
-function classPath(){const out=[];for(const [c,n] of CLASSES){const cl=classLaunch(c);if(!cl.length)continue;const left=cl.filter(w=>!ws(w.id).g);out.push({c,n,cl,left,rem:left.reduce((a,w)=>a+stepsToGold(w),0)})}return out}
+function classPath(){const out=[];for(const [c,n] of CLASSES){const N=classNeed(c);if(!N)continue;const all=classAll(c),g=classGold(c),need=Math.max(0,N-g);
+  const left=all.filter(w=>!ws(w.id).g).sort((a,b)=>stepsToGold(a)-stepsToGold(b)),path=left.slice(0,need);
+  out.push({c,n,N,g,need,left,path,cl:all,rem:path.reduce((a,w)=>a+stepsToGold(w),0)})}return out}
 function chalOf(w,x){if(!x)return null;if(x[0]==='s')return w.sp[+x[1]][1];if(x==='g')return(w.c==='LA'?COMP.gold.LA:COMP.gold.all)[0];if(x==='p')return COMP[w.c].plat[0];if(x==='h')return COMP[w.c].hb[0];return null}
 const shortCh=t=>{t=t.replace(/^Get /,'');return t.length>44?t.slice(0,42).trim()+'…':t};
 function recommend(){
-  const fr=state.fpref||'any',paths=classPath(),best=paths.filter(p=>p.left.length&&p.rem<p.cl.length*12).sort((a,b)=>a.rem-b.rem)[0],now=Date.now(),cands=[];
+  const liked=active().filter(x=>!x.up&&pref(x.id)>0),fr=state.fpref||'any',paths=classPath(),best=paths.filter(p=>p.need&&p.rem<p.N*12).sort((a,b)=>a.rem-b.rem)[0],now=Date.now(),cands=[];
   for(const w of active().filter(x=>!x.up)){
     if(pref(w.id)<0)continue;const nx=stepsToNext(w);if(!nx||(nx.hard&&nx.n===1))continue;
     const s=ws(w.id),why=[],add=(t,k)=>why.push({t,k}),done=wDone(w);let sc=0;
     if(nx.x==='g'){sc+=(12-nx.n)/11*34;
       if(nx.n===1)add('Gold challenge is open',9);else if(nx.n<=3)add(`Only ${nx.n} camos from Gold`,9);else if(done)add(`${done} camos in · ${nx.n} to Gold`,5);
-      if(!w.s1){const P=paths.find(p=>p.c===w.c);
-        if(P.left.length===1&&P.cl.length>1){sc+=22;add(`Last ${single(w.c)} without Gold. Finishing it opens Platinum for the class`,10)}
-        else{const cp=1-P.rem/(P.cl.length*12);sc+=18*cp;if(P.left.length<=3&&P.cl.length>P.left.length){sc+=8;add(`1 of ${P.left.length} ${CLSNAME[w.c].toLowerCase()} left without Gold`,7)}if(best&&best.c===w.c&&cp>0){sc+=6;add(`Fastest class to Platinum: ${CLSNAME[w.c]}, ${P.rem} camos left`,6)}}}
+      {const P=paths.find(p=>p.c===w.c);
+        if(P.need===1&&P.N>1){sc+=22;add(`One more ${single(w.c)} Gold opens Platinum for the class`,10)}
+        else if(P.need>0){const cp=1-P.rem/(P.N*12);sc+=18*cp;const onPath=P.path.includes(w);
+          if(onPath&&P.need<=3&&P.N>P.need){sc+=8;add(`${P.need} more ${CLSNAME[w.c].toLowerCase()} Golds open Platinum`,7)}
+          if(onPath&&best&&best.c===w.c&&cp>0){sc+=6;add(`Fastest class to Platinum: ${CLSNAME[w.c]}, ${P.rem} camos left`,6)}}}
     }else{sc+=nx.x==='p'?38:32;add(`${lbl(w,nx.x)} challenge is open`,10)}
     const ch=chalOf(w,SEQ.find(x=>!hasX(s,x)));if(ch){const ty=classify(ch);if(EASY.has(ty)){sc+=4;add(`Next one is quick: ${shortCh(ch)}`,3)}else if(HARD.has(ty))sc-=4}
     const last=(state.last||{})[w.id];if(last&&now-last<3*864e5){sc+=10;add('You were grinding this recently',7)}else if(done)sc+=4;
     const t=tierOf(w.id);if(t&&!NOMETA(w.c)){const adj=(t.avg*t.n+3)/(t.n+1);sc+=(adj-3)*5;if(t.letter==='S'||t.letter==='A')add(`${t.letter} tier. ${t.letter==='S'?'Top-meta':'Strong'} guns get kills faster`,4)}
     const r=INTEL[w.id]?.rpm;if(fr!=='any'){if(r&&!NOMETA(w.c)){const n=Math.min(1,Math.max(0,(Math.log(r)-Math.log(30))/(Math.log(1200)-Math.log(30)))),f=fr==='fast'?n:1-n;sc+=(f-.5)*22;if(f>.68)add(`${fr==='fast'?'Fast':'Slow, heavy'} fire rate · ${r} ${INTEL[w.id].u||'RPM'}`,5)}else sc-=6}
-    if(pref(w.id)>0){sc+=18;add('You like this gun',8)}
+    if(pref(w.id)>0){sc+=6;add('You like this gun',4)}
+    {let bs=0,bl=null;for(const L of liked){if(L.id===w.id)continue;const v=simW(L,w);if(v>bs){bs=v;bl=L}}
+      if(bl&&bs>=.45){sc+=24*bs;add(`Similar to the ${bl.n} you liked`,8)}}
     cands.push({w,sc,why:why.sort((a,b)=>b.k-a.k).map(x=>x.t),nx})}
   const out=[],used={};while(cands.length){let bi=0,bv=-1e9;cands.forEach((c,i)=>{const v=c.sc-(used[c.w.c]||0)*9;if(v>bv){bv=v;bi=i}});const c=cands.splice(bi,1)[0];used[c.w.c]=(used[c.w.c]||0)+1;out.push(c)}
   return out}
 function routeHTML(){const paths=classPath(),L=[];
-  const pOpen=paths.filter(p=>!p.left.length).map(p=>({p,n:p.cl.filter(w=>!ws(w.id).p).length})).filter(x=>x.n);
+  const pOpen=paths.filter(p=>!p.need).map(p=>({p,n:p.cl.filter(w=>ws(w.id).g&&!ws(w.id).p).length})).filter(x=>x.n);
   if(pOpen.length)L.push(`<span class="rdot" style="--c:${colOf('Platinum')}"></span>${cg('Platinum','Platinum is open')} for ${pOpen.map(x=>`<b>${CLSNAME[x.p.c]}</b>`).join(', ')} · ${pOpen.reduce((a,x)=>a+x.n,0)} to go`);
-  const b=paths.filter(p=>p.left.length&&p.rem<p.cl.length*12).sort((a,b)=>a.rem-b.rem)[0];
-  if(b)L.push(`<span class="rdot" style="--c:${colOf('Gold')}"></span>Fastest route to Platinum: <b>${CLSNAME[b.c]}</b>, ${b.rem} camos across ${b.left.length} gun${b.left.length>1?'s':''}`);
-  const P=cnt('p');if(P)L.push(`<span class="rdot" style="--c:${colOf('Harmonic Break')}"></span>${cg('Harmonic Break')} opens at 33 Platinum · <b>${P}</b> of 33`);
+  const b=paths.filter(p=>p.need&&p.rem<p.N*12).sort((a,b)=>a.rem-b.rem)[0];
+  if(b)L.push(`<span class="rdot" style="--c:${colOf('Gold')}"></span>Fastest route to Platinum: <b>${CLSNAME[b.c]}</b>, ${b.rem} camos across ${b.need} gun${b.need>1?'s':''}`);
+  const P=cnt('p');if(P&&P<33)L.push(`<span class="rdot" style="--c:${colOf('Harmonic Break')}"></span>${cg('Harmonic Break')} opens at 33 Platinum · <b>${P}</b> of 33`);
   return L.length?`<div class="route">${L.map(x=>{const i=x.indexOf('</span>')+7;return `<div>${x.slice(0,i)}<span>${x.slice(i)}</span></div>`}).join('')}</div>`:''}
 function forYou(){
-  const rec=recommend().slice(0,4),fr=state.fpref||'any',R=rated(),tot=active().filter(w=>!w.up).length;
+  const rec=recommend().slice(0,4),fr=state.fpref||'any',R=rated(),tot=active().filter(w=>!w.up).length,allDone=active().filter(w=>!w.up).every(w=>!stepsToNext(w));
   const chip=(k,l)=>`<button class="chip ${fr===k?'on':''}" data-fp="${k}">${l}</button>`;
-  let h=`<section class="fy"><div class="fyh"><div><div class="ix mono">FOR YOU · PICKED FROM YOUR PROGRESS</div><h2>Grind these next.</h2></div>
-    <div class="fyc"><span>Fire rate</span>${chip('any','Any')}${chip('fast','Fast')}${chip('slow','Slow & heavy')}</div></div>${routeHTML()}`;
-  h+=`<div class="ratecta ${R<5?'loud':''}"><span class="rci">${THUP}</span><div><b>${R?`You’ve rated ${R} of ${tot} guns.`:'Tell DAZZLE which guns you like.'}</b><span>Liked guns get picked more. Disliked guns disappear from your picks.</span></div><button class="btn pri" data-qr>${R?'Rate more':'Rate guns'}</button></div>`;
-  if(!rec.length)return h+'<p class="sub">Nothing to pick. Either everything’s done, every remaining gun is waiting on its class, or you’ve disliked the rest. Clear a dislike to get picks.</p></section>';
+  let h=`<section class="fy"><div class="fyh"><div><div class="ix mono">FOR YOU · PICKED FROM YOUR PROGRESS</div><h2>${allDone?'Arsenal complete.':'Grind these next.'}</h2></div>
+    ${allDone?'':`<div class="fyc"><span>Fire rate</span>${chip('any','Any')}${chip('fast','Fast')}${chip('slow','Slow & heavy')}</div>`}</div>${allDone?'':routeHTML()}`;
+  if(allDone)return h+metaHTML(true)+'</section>';
+  h+=`<div class="ratecta ${R<5?'loud':''}"><span class="rci">${THUP}</span><div><b>${R?`You’ve rated ${R} of ${tot} guns.`:'Tell DAZZLE which guns you like.'}</b><span>Like a gun and you’ll get more guns like it. Disliked guns disappear from your picks.</span></div><button class="btn pri" data-qr>${R?'Rate more':'Rate guns'}</button></div>`;
+  if(!rec.length)return h+metaHTML(active().filter(w=>!w.up).every(w=>!stepsToNext(w)))+'</section>';
   h+='<div class="fyg">';
   rec.forEach((r,i)=>{const w=r.w,I=INTEL[w.id]||{},nxName=lbl(w,r.nx.x);
     h+=`<div class="fyc2 spot hud rv" data-open="${w.id}"><span class="sl"></span><div class="fyt"><span class="mono rk">#${i+1}</span>${tierPill(w.id)}</div>
@@ -1490,11 +1534,20 @@ function forYou(){
       <ul>${r.why.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
       <p class="fyx">${esc(I.s||'')}</p><div class="fyf"><span class="fgo">Open ${CHEV}</span>${likeBtns(w.id,1)}</div></div>`});
   h+=`</div><details class="how"><summary>How picks and tiers work</summary><div class="howb">
-    <p><b>Picks</b> favor the gun you can finish soonest: closest to Gold, last gun in a class without Gold (that opens Platinum for the whole class), open Platinum or Harmonic Break challenges, and what you played recently. Guns waiting on the rest of their class are skipped. After that come your likes, the fire rate you picked, and tier. Picks are spread across classes.</p>
+    <p><b>Picks</b> favor the gun you can finish soonest: closest to Gold, last gun in a class without Gold (that opens Platinum for the whole class), open Platinum or Harmonic Break challenges, and what you played recently. Guns waiting on the rest of their class are skipped. After that: guns similar to ones you liked (same class, role and fire rate), the fire rate you picked, and tier. Picks are spread across classes. Once everything’s done, you get the top four meta weapons instead.</p>
     <p><b>Tier</b> is how strong a gun is in multiplayer, averaged from published tier lists. It doesn’t change the camo challenges.</p>
     <div class="tleg">${['S','A','B','C','D'].map(L=>`<span><i class="tpill t${L}"><b>${L}</b></i>${TIERWORD[L]}</span>`).join('')}</div></div></details></section>`;
   return h}
 
+function metaTop(){return active().filter(w=>!w.up&&!NOMETA(w.c)&&tierOf(w.id)).map(w=>{const t=tierOf(w.id);return{w,t,adj:(t.avg*t.n+3)/(t.n+1)}}).sort((a,b)=>b.adj-a.adj||(INTEL[b.w.id].rpm||0)-(INTEL[a.w.id].rpm||0)).slice(0,4)}
+function metaHTML(done){const M=metaTop();
+  let h=`<div class="metah"><div class="ix mono">${done?'GRIND COMPLETE':'NOTHING TO GRIND RIGHT NOW'}</div><h3>${done?'You’ve done it all. Here’s the meta.':'Every remaining gun is waiting on its class or disliked. Here’s the meta meanwhile.'}</h3><p class="sub">The four highest-rated weapons across published tier lists.</p></div><div class="fyg">`;
+  M.forEach((m,i)=>{const w=m.w,I=INTEL[w.id]||{};
+    h+=`<div class="fyc2 spot hud rv meta" data-open="${w.id}"><span class="sl"></span><div class="fyt"><span class="mono rk">#${i+1}</span>${tierPill(w.id)}</div>
+      <h3>${esc(w.n)}</h3><div class="fys">${CLSNAME[w.c].replace(/s$/,'')}${I.rpm?` · ${I.rpm} ${I.u||'RPM'}`:''}${I.mag?` · ${I.mag}-round mag`:''}</div>
+      <div class="fyn">${TIERWORD[m.t.letter]} · rated by ${m.t.n} list${m.t.n>1?'s':''}</div>
+      <p class="fyx">${esc(I.s||'')}</p><div class="fyf"><span class="fgo">Open ${CHEV}</span></div></div>`});
+  return h+'</div>'}
 /* ---------- intel panel (sheet) ---------- */
 function intelHTML(w){if(w.up)return '';const I=INTEL[w.id]||{},t=tierOf(w.id),p=pref(w.id);
   const peers=W.filter(x=>x.c===w.c&&!x.up&&INTEL[x.id]?.rpm).sort((a,b)=>INTEL[b.id].rpm-INTEL[a.id].rpm),rk=peers.findIndex(x=>x.id===w.id)+1;
@@ -1509,7 +1562,7 @@ function intelHTML(w){if(w.up)return '';const I=INTEL[w.id]||{},t=tierOf(w.id),p
     <div class="ib"><span class="il">Fire rate</span><b class="num">${I.rpm?I.rpm.toLocaleString():'—'}<small> ${I.rpm?(I.u||'RPM'):''}</small></b><span class="is">${rankTxt||'No fire rate published'}</span></div>
     <div class="ib"><span class="il">Magazine</span><b class="num">${I.mag||'—'}</b><span class="is">${I.mag?'rounds':'Not published'}</span></div>
     <div class="strat"><span class="il">Strategy</span><p>${esc(I.s||'')}</p></div></div>
-    <div class="rateme ${p>0?'liked':p<0?'disliked':''}"><div><b>${p>0?`You like the ${esc(w.n)}`:p<0?'Hidden from your picks':`Do you like using the ${esc(w.n)}?`}</b><span>${p?'Tap again to undo.':'Your For You picks learn from this.'}</span></div>
+    <div class="rateme ${p>0?'liked':p<0?'disliked':''}"><div><b>${p>0?`You like the ${esc(w.n)}`:p<0?'Hidden from your picks':`Do you like using the ${esc(w.n)}?`}</b><span>${p>0?'You’ll see more guns like it in your picks. Tap again to undo.':p<0?'Tap again to undo.':'Liking a gun gets you more picks like it.'}</span></div>
       <div class="rbt"><button class="rb up ${p>0?'on':''}" data-like="${w.id}">${THUP}<span>Like</span></button><button class="rb dn ${p<0?'on':''}" data-dislike="${w.id}">${THUP}<span>Not for me</span></button></div></div>`}
 
 /* ---------- best mode + maps per challenge ---------- */
@@ -1559,7 +1612,7 @@ let qrList=[],qrI=0,qrN=0;
 const XSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function quickRate(){closeSheet();qrList=active().filter(w=>!w.up&&!pref(w.id)).sort((a,b)=>(wDone(b)-wDone(a))||((tierOf(b.id)?.avg||0)-(tierOf(a.id)?.avg||0)));qrI=0;qrN=0;
   openModal(`<div class="qrh"><div><div class="ix mono">QUICK RATE</div><h3>Like it or not?</h3></div><button class="close" id="qrx" aria-label="Close">${XSVG}</button></div>
-  <p class="qrs">Swipe right or tap Like for guns you enjoy. Swipe left to hide one from your picks. Not sure? Skip.</p>
+  <p class="qrs">Swipe right on guns you enjoy and your picks will lean toward guns like them. Swipe left to hide one. Not sure? Skip.</p>
   <div class="qrst" id="qrst"></div>
   <div class="qrb" id="qrb"><button class="rb dn big" id="qrn">${THUP}<span>Not for me</span></button><button class="btn" id="qrk">Skip</button><button class="rb up big" id="qry">${THUP}<span>Like</span></button></div><div class="qrp mono" id="qrp"></div>`,'qrbox');
   $('#qrx').onclick=closeModal;$('#qrn').onclick=()=>qrGo(-1);$('#qry').onclick=()=>qrGo(1);$('#qrk').onclick=()=>qrGo(0);qrDraw()}
@@ -1602,13 +1655,13 @@ function sIndex(){const ix=[],L=launch().length;
   for(const w of active()){const s=ws(w.id),nx=nextUp(w);
     ix.push({g:'Weapons',ic:'w',title:w.n,plain:w.n,sub:`${CLSNAME[w.c].replace(/s$/,'')}${w.up?' · coming soon':''} · ${nx?'Next: '+lbl(w,nx.x):'Track complete'}`,rt:`${wDone(w)}/15`,tier:w.id,keys:[w.n,w.id,w.n.replace(/[^a-z0-9]/gi,'')],body:[CSYN[w.c]],w:3.2,act:()=>openAt(w.id)});
     w.sp.forEach((sp,i)=>ix.push({g:'Camos',ic:'sw',title:sp[0],plain:sp[0],sub:`Special · ${w.n} · ${sp[1]}`,rt:s.s[i]?'✓':'',keys:[sp[0]],body:[sp[1]+' '+w.n],w:2.6,act:()=>openAt(w.id,'s'+i)}))}
-  [['Gold','g',`${cnt('g')} of ${L} weapons`],['Platinum','p',`${cnt('p')} of 33`],['Harmonic Break','h',`${cnt('h')} of 33`],['Divergence','d',`${W.filter(hasDiv).length} weapons`]].forEach(([n,k,c])=>ix.push({g:'Camos',ic:'sw',title:cg(n),plain:n,sub:`Completionist${ANIMATED.has(n)?' · animated':''} · ${c}`,keys:[n],body:['completionist'],w:2.8,act:()=>goTab('guide')}));
+  [['Gold','g',`${cnt('g')} weapons`],['Platinum','p',`${cnt('p')} of 33`],['Harmonic Break','h',`${cnt('h')} of 33`],['Divergence','d',`${W.filter(hasDiv).length} weapons`]].forEach(([n,k,c])=>ix.push({g:'Camos',ic:'sw',title:cg(n),plain:n,sub:`Completionist${ANIMATED.has(n)?' · animated':''} · ${c}`,keys:[n],body:['completionist'],w:2.8,act:()=>goTab('guide')}));
   for(const m of['mp','dmz','wz'])MASTERY[m].items.forEach(([n,ch])=>ix.push({g:'Camos',ic:'sw',title:cg(n),plain:n,sub:`${MASTERY[m].label} Mastery · animated · ${ch}`,keys:[n],body:[ch+' mastery '+MASTERY[m].label],w:2.6,act:()=>goTab('mastery')}));
   ix.push({g:'Camos',ic:'sw',title:cg('Flashpoint'),plain:'Flashpoint',sub:'Hidden global Mastery · earn all nine',keys:['Flashpoint'],body:['mastery hidden'],w:2.6,act:()=>goTab('mastery')});
   PYRO.forEach(([n,req])=>ix.push({g:'Camos',ic:'sw',title:cg(n),plain:n,sub:`Weapon Prestige${ANIMATED.has(n)?' · animated':''} · ${req}`,keys:[n],body:['prestige '+req],w:2.4,act:()=>goTab('guide')}));
   MIL_NAMES.forEach((n,i)=>ix.push({g:'Camos',ic:'sw',title:n,plain:n,sub:`Military ${i+1} · unlocked by leveling every weapon`,keys:[n],body:['military'],w:2.2,act:()=>goTab('guide')}));
   for(const [c,n] of CLASSES){const C=COMP[c],cl=classLaunch(c);if(!cl.length)continue;
-    ix.push({g:'Classes',ic:'cls',title:n,plain:n,sub:`${active().filter(w=>w.c===c).length} weapons · Gold ${cl.filter(w=>ws(w.id).g).length} of ${cl.length}`,keys:[n,CSYN[c]],w:2.4,act:()=>goClass(c)});
+    ix.push({g:'Classes',ic:'cls',title:n,plain:n,sub:`${active().filter(w=>w.c===c).length} weapons · Gold ${Math.min(classGold(c),classNeed(c))} of ${classNeed(c)}`,keys:[n,CSYN[c]],w:2.4,act:()=>goClass(c)});
     if(C?.plat)ix.push({g:'Challenges',ic:'ch',title:`${n}: Platinum`,plain:n,sub:C.plat[0],keys:[],body:[C.plat[0]+' platinum '+n],w:1.6,act:()=>goClass(c)});
     if(C?.hb)ix.push({g:'Challenges',ic:'ch',title:`${n}: Harmonic Break`,plain:n,sub:C.hb[0],keys:[],body:[C.hb[0]+' harmonic break '+n],w:1.6,act:()=>goClass(c)})}
   ix.push({g:'Actions',ic:'a',title:'Share your progress',plain:'share',sub:'Make a share card',keys:['share card','share progress','flex'],w:2,act:openShare},
@@ -1649,7 +1702,8 @@ function palGo(i){const r=palRes[i];if(!r)return;closePal();r.act()}
     if($('#modal').classList.contains('on')&&$('#mbox').classList.contains('qrbox')){if(e.key==='ArrowRight')qrGo(1);else if(e.key==='ArrowLeft')qrGo(-1);else if(e.key==='ArrowDown')qrGo(0);return}
     const typing=/input|textarea|select/i.test(document.activeElement?.tagName||'');
     if((e.key==='k'&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&!typing)){e.preventDefault();openPal()}},true);
-  document.addEventListener('click',e=>{const t=e.target.closest('[data-share],[data-qr],[data-pal]');if(!t)return;e.preventDefault();
+  document.addEventListener('click',e=>{const fx=e.target.closest('[data-fx]');if(fx){state.fx=fx.dataset.fx;save();LITE=applyFx();sizeCv();$$('[data-fx]').forEach(b=>b.classList.toggle('on',b===fx));toast('','Effects',LITE?'Battery saver on':'Full effects on','Updated',1);return}
+    const t=e.target.closest('[data-share],[data-qr],[data-pal]');if(!t)return;e.preventDefault();
     if(t.dataset.share!==undefined)openShare();else if(t.dataset.qr!==undefined)quickRate();else openPal()});
 })();
 
@@ -1659,7 +1713,7 @@ function shareStats(){const A=active().filter(w=>!w.up),L=launch().length,{tot,d
   const mast=['mp','dmz','wz'].reduce((a,m)=>a+[0,1,2].filter(i=>mastDone(m,i)).length,0),d=W.filter(hasDiv).length;
   const main=[...A].sort((a,b)=>(wDone(b)-wDone(a))||((state.last||{})[b.id]||0)-((state.last||{})[a.id]||0))[0];
   const top=flashpoint()?'Flashpoint':d?'Divergence':cnt('h')?'Harmonic Break':cnt('p')?'Platinum':cnt('g')?'Gold':null;
-  return{g:cnt('g'),p:cnt('p'),h:cnt('h'),d,mast,tot,done,pct:tot?done/tot:0,main,top,L}}
+  return{g:cnt('g'),p:cnt('p'),h:cnt('h'),d,mast,tot,done,pct:tot?done/tot:0,main,top,L:W.filter(w=>!w.up).length}}
 const hexA=(h,a)=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 function gtext(x,txt,X,Y,cols,align){const m=x.measureText(txt).width,x0=align==='right'?X-m:align==='center'?X-m/2:X,g=x.createLinearGradient(x0,Y-60,x0+m,Y);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));x.fillStyle=g;x.textAlign=align||'left';x.fillText(txt,X,Y);x.textAlign='left'}
@@ -1714,6 +1768,7 @@ const FINE=matchMedia('(pointer:fine)').matches&&!RM;
 /* spotlight + tilt (delegated) */
 let tiltEl=null;
 document.addEventListener('pointermove',e=>{
+  if(!FINE)return;
   const sp=e.target.closest('.spot');
   if(sp){const r=sp.getBoundingClientRect();sp.style.setProperty('--mx',(e.clientX-r.left)+'px');sp.style.setProperty('--my',(e.clientY-r.top)+'px');sp.style.setProperty('--fx',((e.clientX-r.left)/r.width*100)+'%')}
   if(!FINE)return;
@@ -1725,7 +1780,7 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerleave',()=>{if(tiltEl){tiltEl.classList.remove('tilting');tiltEl.style.transform='';tiltEl=null}});
 /* scroll progress */
 const sprog=document.getElementById('sprog');
-addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;sprog.style.transform=`scaleX(${m>0?scrollY/m:0})`},{passive:true});
+let sTick=false;addEventListener('scroll',()=>{if(sTick)return;sTick=true;requestAnimationFrame(()=>{sTick=false;const m=document.documentElement.scrollHeight-innerHeight;sprog.style.transform=`scaleX(${m>0?scrollY/m:0})`})},{passive:true});
 /* count-up on first reveal */
 const seen=new WeakSet();
 function countUps(){$$('.cu').forEach(el=>{if(seen.has(el))return;const io=new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;io.disconnect();seen.add(el);
